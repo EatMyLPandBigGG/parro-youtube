@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parro 外語跟讀</title>
+<meta name="description" content="用你喜歡的 YouTube 影片學英語、日語、韓語。字幕跟著影片走，點字查詞、聽寫、跟讀、間隔複習，加到手機主畫面就是 App。">
+<meta property="og:title" content="Parro 外語跟讀">
+<meta property="og:description" content="用你喜歡的 YouTube 影片學英語、日語、韓語。">
+<meta name="theme-color" content="#ff5a36">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--or:#ff5a36;--yl:#ffd23f;--ink:light-dark(#1d1b2f,#f4f1ff);--soft:light-dark(#615e75,#b3afc8);--bg:light-dark(#fff,#16141d);--tint:light-dark(#fff1ea,#261d26);--line:light-dark(#efe7e1,#332e40);--card:light-dark(#fff,#201d2a);--ok:light-dark(#11a36a,#3ad497)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%}
+h1,h2,h3{line-height:1.08;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(5vw,18px)}
+.band{padding-block:clamp(48px,7vw,96px)}
+:focus-visible{outline:3px solid var(--yl);outline-offset:3px}
+/* nav */
+header{position:sticky;top:0;z-index:10;background:var(--or);color:#fff}
+header .wrap{display:flex;align-items:center;gap:18px;min-height:64px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:24px;text-decoration:none}
+.logo img{width:38px;height:38px;border-radius:10px}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+nav a{text-decoration:none;font-weight:800;padding:10px 12px;border-radius:10px;white-space:nowrap}
+nav a:hover{background:#ffffff22}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:99px;font-weight:900;text-decoration:none;font-size:17px;white-space:nowrap}
+.cta.w{background:#fff;color:var(--or)}.cta.y{background:var(--yl);color:#3a2600}.cta.o{background:var(--or);color:#fff}.cta.g{border:2px solid currentColor}
+header .cta{min-height:42px;padding:0 18px;font-size:15px}
+@media(max-width:720px){nav{display:none}header .cta{margin-left:auto}}
+/* hero */
+.hero{background:var(--or);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding-block:clamp(36px,6vw,80px)}
+.hero h1{font-size:clamp(36px,5.6vw,58px);font-weight:900;letter-spacing:-.01em}
+.hero p{font-size:clamp(17px,2vw,20px);max-width:32em;margin:18px 0 28px;opacity:.96}
+.hero .row{display:flex;gap:12px;flex-wrap:wrap}
+.hero small{display:block;margin-top:18px;opacity:.9;font-size:14px}
+.stage{position:relative;display:grid;place-items:center;min-height:560px}
+.phone{width:min(290px,78vw);aspect-ratio:9/18.5;background:#1d1b2f;border-radius:44px;padding:11px;box-shadow:0 30px 60px #0000004d,inset 0 0 0 2px #ffffff22;position:relative;z-index:1;rotate:2deg}
+.scr{height:100%;border-radius:34px;background:#fff;color:#1d1b2f;overflow:hidden;display:flex;flex-direction:column;font-size:12px}
+.scr .bar{display:flex;align-items:center;gap:8px;padding:30px 12px 8px;font-weight:900;font-size:13px}
+.scr .bar i{width:18px;height:18px;border-radius:50%;background:#fff1ea;flex:none}
+.scr .vid{aspect-ratio:16/9;background:#000;position:relative}
+.scr .vid img{width:100%;height:100%;object-fit:cover;display:block}
+.scr .vid span{position:absolute;left:8px;right:8px;bottom:8px;text-align:center}
+.scr .vid b{background:#000b;color:#fff;padding:2px 6px;border-radius:6px;font-size:11px}
+.scr .tl{height:4px;background:#efe7e1;margin:8px 12px;border-radius:4px;position:relative}
+.scr .tl::after{content:"";position:absolute;left:0;top:0;bottom:0;width:38%;background:var(--or);border-radius:4px}
+.scr .ln{padding:6px 12px;color:#615e75}
+.scr .ln.on{background:#fff1ea;margin:2px 8px;border-radius:12px;color:#1d1b2f;padding:8px 10px}
+.scr .ln .en{font-size:13.5px;font-weight:800;line-height:1.5}
+.scr .ln .zh{font-size:11px;color:#615e75}
+.scr .hi{background:#ffd9c9;border-bottom:2px solid var(--or);border-radius:4px 4px 0 0}
+.scr .dock{margin-top:auto;display:flex;justify-content:space-around;align-items:center;padding:10px 12px 18px;border-top:1px solid #efe7e1}
+.scr .dock i{width:18px;height:18px;border-radius:5px;background:#e5dfe9}
+.scr .dock b{width:40px;height:40px;border-radius:50%;background:var(--or);display:grid;place-items:center}
+.scr .dock b::after{content:"";border-left:12px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+.bubble{position:absolute;z-index:2;background:#fff;color:#1d1b2f;border-radius:16px;padding:10px 14px;box-shadow:0 12px 30px #0003;font-size:14px;max-width:210px}
+.bubble b{display:block;font-size:20px;font-weight:900}
+.bubble.a{left:0;top:16%;rotate:-4deg}.bubble.b{right:0;bottom:16%;rotate:3deg}
+.bubble .k{color:var(--soft);font-size:13px}
+.parrot{position:absolute;left:-2%;bottom:0;width:min(190px,38vw);z-index:2}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.stage{min-height:520px}}
+@media(max-width:460px){.bubble{font-size:13px;max-width:170px}.bubble b{font-size:17px}.bubble.a{top:4%}.bubble.b{bottom:6%}}
+/* section heads */
+.hd{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.hd h2{font-size:clamp(30px,4.2vw,44px);font-weight:900}
+.hd p{margin:10px 0 0;color:var(--soft);max-width:36em}
+/* videos */
+.vids{background:var(--tint)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px 18px}
+.v{text-decoration:none;display:block;border-radius:18px}
+.v .th{aspect-ratio:16/9;border-radius:16px;overflow:hidden;position:relative;background:#000}
+.v img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.v:hover img{transform:scale(1.04)}
+.v .lv{position:absolute;right:8px;top:8px;color:#fff;font-weight:900;font-size:13px;border-radius:8px;padding:1px 8px}
+.v .pl{position:absolute;left:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:#fffe;display:grid;place-items:center}
+.v .pl::after{content:"";border-left:13px solid var(--or);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+.v h3{font-size:18px;font-weight:900;margin-top:10px}
+.v p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.fine{font-size:14px;color:var(--soft);margin-top:22px}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.st{border-radius:22px;padding:20px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.st .n{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900}
+.st .n i{font-style:normal;width:36px;height:36px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-size:17px}
+.st p{margin:0;color:var(--soft);font-size:16px}
+.demo{border-radius:14px;background:var(--tint);padding:12px;font-size:15px;line-height:1.7;margin-top:auto}
+.ok{color:var(--ok);font-weight:800}.miss{color:#e0383e;text-decoration:line-through;font-weight:700}
+.sc{font-size:30px;font-weight:900;color:var(--ok);line-height:1}
+.rv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px;font-weight:900;text-align:center}
+.rv span{border-radius:10px;padding:6px 2px;line-height:1.3}
+.rv small{display:block;font-weight:700}
+@media(max-width:980px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
+/* languages */
+.langs{background:#1d1b2f;color:#fff}
+.langs .hd p{color:#c9c5da}
+.lg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lc{border-radius:22px;background:#2a2638;padding:22px}
+.lc .f{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px}
+.lc .f svg{width:36px;height:24px;border-radius:4px}
+.lc .s{font-size:clamp(20px,2.4vw,26px);font-weight:800;margin:18px 0 4px;line-height:1.35}
+.lc .r{color:#c9c5da;font-size:15px}
+.lc .z{color:var(--yl);font-weight:700;margin-top:6px}
+@media(max-width:820px){.lg{grid-template-columns:minmax(0,1fr)}}
+/* install */
+.ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ic{border-radius:22px;padding:22px;border:2px solid var(--line)}
+.ic h3{font-size:22px;font-weight:900}
+.ic ol{margin:12px 0 0;padding-left:22px}
+@media(max-width:720px){.ins{grid-template-columns:minmax(0,1fr)}}
+/* plans */
+.plans{background:var(--tint)}
+.pl2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:880px}
+.pc{border-radius:24px;padding:26px;background:var(--card);border:2px solid var(--line)}
+.pc.pro{border-color:var(--or)}
+.pc h3{font-size:26px;font-weight:900}
+.pc .pr{font-size:34px;font-weight:900;color:var(--or);margin:8px 0}
+.pc .pr small{font-size:15px;color:var(--soft);font-weight:700}
+.pc ul{margin:0;padding-left:20px}
+.pc .soon{display:inline-block;background:var(--yl);color:#3a2600;font-size:13px;font-weight:900;border-radius:8px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+@media(max-width:720px){.pl2{grid-template-columns:minmax(0,1fr)}}
+/* faq */
+details{border-bottom:1px solid var(--line);padding:16px 0;max-width:820px}
+summary{font-weight:900;font-size:19px;cursor:pointer;min-height:32px}
+details p{margin:10px 0 0;color:var(--soft)}
+/* end */
+.end{background:var(--or);color:#fff;text-align:center}
+.end h2{font-size:clamp(32px,5vw,52px);font-weight:900}
+.end p{margin:14px auto 26px;max-width:30em}
+footer{background:#1d1b2f;color:#c9c5da;font-size:14px;padding-block:28px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="#top"><img src="app/icon-192.png" alt="">Parro</a>
+<nav aria-label="頁面導覽"><a href="#videos">影片</a><a href="#how">怎麼學</a><a href="#langs">語言</a><a href="#install">安裝</a><a href="#plans">方案</a><a href="#faq">常見問題</a></nav>
+<a class="cta w" href="app/">開啟 App</a>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap">
+<div>
+<h1>用你愛看的 YouTube 影片，學會英語、日語和韓語</h1>
+<p>字幕跟著影片走，聽不懂的字點一下就查。看完再做聽寫和跟讀，收藏的單字會在該複習的那天自動出現。</p>
+<div class="row"><a class="cta y" href="app/">免費開始</a><a class="cta g" href="#how">看怎麼學</a></div>
+<small>不用下載、不用註冊。手機用瀏覽器打開，加到主畫面就是 App。</small>
+</div>
+<div class="stage" aria-hidden="true">
+<div class="bubble a"><span class="k">點一下查詞</span><b>procrastinator</b>拖延者 · n.</div>
+<div class="phone"><div class="scr">
+<div class="bar"><i></i>拖延大師的腦袋裡在想什麼</div>
+<div class="vid"><img src="https://i.ytimg.com/vi/arj7oStGLkU/hqdefault.jpg" alt=""><span><b>I was a government major,</b></span></div>
+<div class="tl"></div>
+<div class="ln"><div class="en">So in college,</div><div class="zh">大學的時候，</div></div>
+<div class="ln on"><div class="en">I was a <span class="hi">government</span> major,</div><div class="zh">我主修政治，</div></div>
+<div class="ln"><div class="en">which means I had to write a lot of papers.</div><div class="zh">也就是說我得寫很多報告。</div></div>
+<div class="dock"><i></i><i></i><b></b><i></i><i></i></div>
+</div></div>
+<div class="bubble b"><span class="k">跟讀評分</span><b>92%</b>只差一個字沒念到</div>
+<svg class="parrot" viewBox="0 0 220 200"><ellipse cx="112" cy="192" rx="70" ry="7" fill="#0002"/><path d="M150 150c30 10 52 30 58 44-24-4-48-14-66-30z" fill="#2fbf8f"/><path d="M150 150c22 12 40 28 46 40-18-6-36-16-50-30z" fill="#1d9a72"/><ellipse cx="112" cy="122" rx="58" ry="64" fill="#ff7a3d"/><path d="M70 90c-6 40 4 80 42 94-46-2-66-40-60-74z" fill="#e8461f"/><ellipse cx="118" cy="140" rx="34" ry="40" fill="#ffd23f"/><path d="M146 112c22 8 30 34 18 58-6-24-14-38-30-46z" fill="#2fbf8f"/><circle cx="112" cy="66" r="44" fill="#ff7a3d"/><path d="M80 34c10-18 30-24 44-20-14 4-22 12-24 22z" fill="#e8461f"/><path d="M100 28c4-16 16-24 28-24-6 8-8 16-8 24z" fill="#2fbf8f"/><circle cx="128" cy="62" r="17" fill="#fff"/><circle cx="132" cy="62" r="9" fill="#1d1b2f"/><circle cx="135" cy="58" r="3" fill="#fff"/><path d="M140 74c22-2 34 10 32 26-10-8-20-10-30-8z" fill="#ffd23f"/><path d="M142 92c10-2 20 0 30 8-10 4-22 4-30 0z" fill="#d99b00"/><rect x="58" y="118" width="54" height="40" rx="6" fill="#fff" transform="rotate(-8 85 138)"/><path d="M62 124l44-6M64 134l44-6M66 144l30-4" stroke="#ffb36b" stroke-width="4" stroke-linecap="round"/></svg>
+</div>
+</div></section>
+
+<section class="band vids" id="videos"><div class="wrap">
+<div class="hd"><div><h2>這些影片，現在就能拿來練</h2><p>點一部就在 Parro 裡用 YouTube 播放器開啟。想要逐句練習，把影片的轉錄稿貼進來就能做成一課。</p></div><a class="cta o" href="app/#new">用自己的影片做一課</a></div>
+<div class="grid" id="grid"></div>
+<p class="fine">影片版權屬原作者，透過 YouTube 播放器播放。Parro 與 YouTube、Google 及影片作者沒有關聯，影片作者也沒有推薦本服務。程度標示為 Parro 的估計。</p>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+<div class="hd"><div><h2>一支影片，練四遍</h2><p>先看懂，再聽寫、跟讀，最後讓單字在對的時間回來找你。</p></div></div>
+<div class="steps">
+<div class="st"><div class="n"><i>1</i>看</div><p>字幕跟著影片一句一句亮起來，正在念的字會標出來。點任何字就能查意思、收藏。</p><div class="demo" lang="en">I had to write a lot of <span style="background:#ffd9c9;border-bottom:2px solid var(--or)">papers</span>.</div></div>
+<div class="st"><div class="n"><i>2</i>聽寫</div><p>只播一句，你把聽到的打出來。漏掉和拼錯的字一眼就看得到。</p><div class="demo" lang="en"><span class="ok">which means I had to</span> <span class="miss">write</span> <span class="ok">a lot of papers</span></div></div>
+<div class="st"><div class="n"><i>3</i>跟讀</div><p>聽原音、跟著念。系統把你說的話轉成文字，比對原句後給分數，沒念到的字會標出來。</p><div class="demo"><div class="sc">92%</div>只差 <b>government</b> 沒念到。</div></div>
+<div class="st"><div class="n"><i>4</i>複習</div><p>收藏的單字用間隔重複安排複習日。記得越牢，下一次就排得越後面。</p><div class="demo"><div class="rv"><span style="background:#ffe1e1;color:#c62828">忘記<small>今天</small></span><span style="background:#fff2cc;color:#8a6400">模糊<small>2 天</small></span><span style="background:#dcf5e8;color:#0b7a4f">記得<small>6 天</small></span></div></div></div>
+</div>
+</div></section>
+
+<section class="band langs" id="langs"><div class="wrap">
+<div class="hd"><div><h2>英語、日語、韓語，一個 App 搞定</h2><p>每句都有中文翻譯；日語和韓語另外附羅馬拼音，查字時會給讀音和原形。</p></div></div>
+<div class="lg">
+<div class="lc"><div class="f"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M0 1.5h30M0 4.6h30M0 7.7h30M0 10.8h30M0 13.9h30M0 17h30" stroke="#d62828" stroke-width="1.6"/><rect width="13" height="10.8" fill="#2b3a8c"/></svg>英語</div><div class="s" lang="en">Could I have a large oat latte, please?</div><div class="z">我可以點一杯大杯燕麥拿鐵嗎？</div></div>
+<div class="lc"><div class="f"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#d62828"/></svg>日語</div><div class="s" lang="ja">温めますか？</div><div class="r">Atatamemasu ka?</div><div class="z">需要加熱嗎？</div></div>
+<div class="lc"><div class="f"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M10 10a5 5 0 0 1 10 0a2.5 2.5 0 0 1-5 0a2.5 2.5 0 0 0-5 0z" fill="#d62828"/><path d="M10 10a5 5 0 0 0 10 0a2.5 2.5 0 0 1-5 0a2.5 2.5 0 0 0-5 0z" fill="#2b3a8c"/><path d="M4 4l3 2M3.5 5.5l3 2M23 4l3 2M23.5 14l3-2M3.5 14.5l3-2M23 16l3-2" stroke="#1d1b2f" stroke-width="1"/></svg>韓語</div><div class="s" lang="ko">아이스 아메리카노 한 잔 주세요.</div><div class="r">Aiseu amerikano han jan juseyo.</div><div class="z">請給我一杯冰美式。</div></div>
+</div>
+</div></section>
+
+<section class="band" id="install"><div class="wrap">
+<div class="hd"><div><h2>加到主畫面，就是你的 App</h2><p>Parro 是網頁 App：不用經過 App Store，裝好後會有自己的圖示和全螢幕畫面，更新也是自動的。</p></div><a class="cta o" href="app/">打開 Parro</a></div>
+<div class="ins">
+<div class="ic"><h3>iPhone、iPad</h3><ol><li>用 Safari 打開 Parro。</li><li>按下方的「分享」按鈕。</li><li>選「加入主畫面」，再按「新增」。</li></ol></div>
+<div class="ic"><h3>Android、電腦</h3><ol><li>用 Chrome 打開 Parro。</li><li>按網址列旁或右上角選單的「安裝應用程式」。</li><li>確認安裝，主畫面或桌面就會出現 Parro。</li></ol></div>
+</div>
+</div></section>
+
+<section class="band plans" id="plans"><div class="wrap">
+<div class="hd"><div><h2>先免費練，覺得有用再升級</h2></div></div>
+<div class="pl2">
+<div class="pc"><h3>免費版</h3><div class="pr">NT$0</div><ul><li>所有內建課程和精選影片</li><li>每天 5 次聽寫或跟讀</li><li>匯入 2 部自己的影片或文章</li><li>單字收藏與間隔複習</li></ul></div>
+<div class="pc pro"><h3>Parro Pro<span class="soon">即將推出</span></h3><div class="pr">NT$1,290 <small>／年（預計）</small></div><ul><li>聽寫和跟讀不限次數</li><li>匯入影片和文章不限量</li><li>AI 查詞解釋和發音回饋</li><li>也會有季繳、月繳方案</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap">
+<div class="hd"><div><h2>常見問題</h2></div></div>
+<details><summary>真的免費嗎？要註冊嗎？</summary><p>免費版不用註冊就能用。Pro 方案還沒開賣，App 裡的升級畫面目前只是示範，不會收費。</p></details>
+<details><summary>可以用任何 YouTube 影片嗎？</summary><p>可以用允許嵌入播放的影片。貼上影片連結，再貼上字幕（.srt、.vtt，或 YouTube「顯示轉錄稿」複製的內容），字幕就會跟著影片同步。有些影片的作者關閉了嵌入，那種影片只能到 YouTube 看。</p></details>
+<details><summary>我的學習紀錄存在哪裡？</summary><p>存在你自己的瀏覽器裡，不會上傳。換手機或清除瀏覽器資料，紀錄就會不見。</p></details>
+<details><summary>影片的版權呢？</summary><p>影片和字幕的版權屬於原作者。Parro 透過 YouTube 官方播放器播放，不會下載或轉存影片。請只匯入你有權使用的字幕做個人學習。</p></details>
+<details><summary>支援哪些裝置？</summary><p>新版的 iPhone、iPad、Android 手機和電腦瀏覽器都可以。語音跟讀需要瀏覽器支援語音辨識，建議用 Chrome 或 Safari。</p></details>
+</div></section>
+
+<section class="band end"><div class="wrap">
+<h2>今天就挑一支影片開始</h2>
+<p>十分鐘、十句話。Parro 會幫你記住進度和該複習的字。</p>
+<a class="cta y" href="app/">免費開始</a>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Parro</span><span>影片版權屬原作者。Parro 與 YouTube、Google 沒有關聯。</span></div></footer>
+
+<script>
+{
+const LVC={A1:'#43b649',A2:'#2e8b3a',B1:'#f2b51d',B2:'#ff8a1f',C1:'#d62828',C2:'#5b3cc4'};
+const PICKS=[
+['arj7oStGLkU','B2','拖延大師的腦袋裡在想什麼','TED · Tim Urban'],
+['75d_29QWELk','B2','一次一小步，改變你的生活','Kurzgesagt – In a Nutshell'],
+['eIho2S0ZahI','B2','怎麼說話，別人才會想聽','TED · Julian Treasure'],
+['H14bBuluwB8','B2','恆毅力：熱情與堅持的力量','TED · Angela Lee Duckworth'],
+['qp0HIF3SfI4','B2','偉大的領導者如何激勵行動','TED · Simon Sinek'],
+['8KkKuTCFvzI','B2','什麼才是好的人生？','TED · Robert Waldinger'],
+['RcGyVTAoXEU','B2','如何和壓力做朋友','TED · Kelly McGonigal'],
+['5MuIMqhT8DM','C1','睡眠是你的超能力','TED · Matt Walker'],
+['Ks-_Mh1QhMc','C1','肢體語言可能塑造你是誰','TED · Amy Cuddy'],
+['iG9CE55wbtY','C1','學校扼殺了創造力嗎？','TED · Sir Ken Robinson'],
+['UF8uR6Z6KLc','C1','賈伯斯 2005 史丹佛畢業演講','Stanford'],
+['jNQXAC9IVRw','A2','YouTube 的第一支影片','jawed']];
+document.getElementById('grid').innerHTML=PICKS.map(([id,lv,zh,by])=>`<a class="v" href="app/#watch-${id}"><div class="th"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="lv" style="background:${LVC[lv]}">${lv}</span><span class="pl"></span></div><h3>${zh}</h3><p lang="en">${by}</p></a>`).join('');
+}
+</script>
+</body>
+</html>
