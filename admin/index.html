@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Parro 發碼工具</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header><div class="wrap"><span class="logo"><img src="../app/icon-192.png" alt="">Parro 發碼工具</span></div></header>
+<main class="wrap">
+<p class="lead">給賣家用的。所有計算都在你的瀏覽器裡完成，私鑰不會傳出去，關掉這一頁就會忘記。</p>
+
+<section>
+<h2>第一次使用：建立金鑰</h2>
+<p>只要做一次。私鑰檔案等於印鈔機：請存到只有你拿得到的地方，不要放進 GitHub，也不要傳給別人。弄丟了就要換一組新的，舊的啟用碼全部會失效。</p>
+<button class="cta g" id="gen">建立金鑰並下載私鑰檔</button>
+<div id="pubBox" hidden><label for="pub">把這一段貼到 app/config.js，取代 <code>publicKey: null,</code></label><textarea id="pub" rows="4" readonly></textarea><p><button class="cta g" data-copy="pub">複製</button></p></div>
+</section>
+
+<section>
+<h2>發一組啟用碼</h2>
+<label for="keyFile">選擇私鑰檔（parro-private-key.json）</label><input type="file" id="keyFile" accept="application/json,.json">
+<p class="soft" id="keyMsg" role="status">還沒載入私鑰。</p>
+<form id="f">
+<label for="plan">方案</label><select id="plan"></select>
+<label for="start">開始日</label><input type="date" id="start" required>
+<label for="name">買家名稱或訂單編號（會顯示在買家的 App 裡，可以減少分享）</label><input type="text" id="name" maxlength="60" autocomplete="off">
+<p><button class="cta" id="issue" disabled>產生啟用碼</button></p>
+</form>
+<div id="out" hidden>
+<p class="box" id="sum"></p>
+<label for="msg">寄給買家的訊息</label><textarea id="msg" rows="12" readonly></textarea><p><button class="cta g" data-copy="msg">複製訊息</button></p>
+</div>
+</section>
+
+<section>
+<h2>退款後停用啟用碼</h2>
+<p>貼上啟用碼查出編號，再把編號加進 <code>app/revoked.json</code>，例如 <code>["AbC123xy"]</code>。買家下次連網打開 App 就會停用。</p>
+<label for="chk">啟用碼</label><textarea id="chk" rows="4" spellcheck="false"></textarea>
+<p><button class="cta g" id="look">查詢</button></p><p class="box" id="chkOut" hidden></p>
+</section>
+</main>
+<script src="../app/config.js"></script>
+<script src="../app/license.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),L=ParroLicense,C=PARRO_CONFIG;let priv=null;
+$('start').value=L.dayKey();
+$('plan').replaceChildren(...C.plans.map(p=>new Option(`${p.name}（${p.days} 天，${p.price}）`,p.id)));
+document.addEventListener('click',async e=>{const id=e.target.dataset?.copy;if(!id)return;try{await navigator.clipboard.writeText($(id).value);e.target.textContent='已複製'}catch{$(id).select()}});
+$('gen').onclick=async()=>{const k=await L.newKeyPair(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(k.privateKey,null,1)],{type:'application/json'}));a.download='parro-private-key.json';a.click();
+ $('pub').value='publicKey: '+JSON.stringify(k.publicKey)+',';$('pubBox').hidden=false};
+$('keyFile').onchange=async e=>{priv=null;$('issue').disabled=true;const f=e.target.files[0];if(!f)return;
+ try{const k=JSON.parse(await f.text());if(!k.d)throw 0;const code=await L.sign(k,{plan:'test',days:1});if(!(await L.verify(L.publicOf(k),code)).ok)throw 0;priv=k;
+  const same=C.publicKey&&C.publicKey.x===k.x&&C.publicKey.y===k.y;
+  $('keyMsg').textContent=same?'私鑰已載入，和網站上的公鑰相符。':C.publicKey?'注意：這份私鑰和網站上的公鑰不是同一組，發出去的啟用碼會無法使用。':'私鑰已載入。網站還沒設定公鑰，買家現在還不能啟用。';$('issue').disabled=false}
+ catch{$('keyMsg').textContent='這個檔案不是 Parro 的私鑰檔。'}};
+$('f').onsubmit=async e=>{e.preventDefault();if(!priv)return;const p=C.plans.find(x=>x.id===$('plan').value),code=await L.sign(priv,{plan:p.id,start:$('start').value,days:p.days,name:$('name').value.trim()}),r=await L.verify(L.publicOf(priv),code,{now:$('start').value});
+ $('sum').textContent=`編號 ${r.id}｜${p.name}｜${r.start} 到 ${r.end}${r.name?'｜'+r.name:''}（建議把這行記在你的訂單表）`;
+ $('msg').value=`謝謝你購買 Parro Pro（${p.name}）！
+
+在你要用來學習的手機或電腦上，用瀏覽器打開這個連結就會開通：
+${C.site}app/#pro=${code}
+
+已經把 Parro 加到 iPhone 主畫面的話，請改用貼上的方式：打開 Parro →「我的」→「輸入啟用碼」，貼上：
+${code}
+
+使用期限到 ${r.end}，到期不會自動扣款。7 天內可以全額退款，說明在 ${C.site}refund.html`;
+ $('out').hidden=false};
+$('look').onclick=async()=>{const code=L.extract($('chk').value),o=$('chkOut');o.hidden=false;if(!code){o.textContent='找不到啟用碼。';return}
+ try{const p=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));const r=await L.verify(C.publicKey,code);o.textContent=`編號 ${p.i}｜方案 ${p.p}｜${p.s} 到 ${p.e||'永久'}｜${p.n||'沒有名稱'}｜${r.ok?'有效':{nokey:'網站還沒設定公鑰，無法確認簽章',signature:'簽章不符，不是你發的',expired:'已到期',revoked:'已停用'}[r.why]||r.why}`}catch{o.textContent='這組啟用碼讀不出來。'}};
+}
+</script>
+</body>
+</html>

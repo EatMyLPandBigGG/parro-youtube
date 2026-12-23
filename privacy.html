@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>隱私權政策｜Parro 外語跟讀</title>
+<meta name="description" content="Parro 外語跟讀的隱私權政策：學習紀錄只存在你的瀏覽器，並說明哪些功能會連到第三方服務。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./"><img src="app/icon-192.png" alt="">Parro</a><a class="cta w" href="app/">開啟 App</a></div></header>
+<main class="wrap">
+<h1>隱私權政策</h1>
+<p class="soft">最後更新：2026 年 12 月 23 日</p>
+
+<div class="box"><b>簡單說：</b>你的學習紀錄、收藏的單字和匯入的教材都存在你自己的瀏覽器裡，Parro 沒有會員帳號，也不會把這些資料傳回來。</div>
+<h2>存在你裝置上的資料</h2>
+<p>學習進度、單字、句子、匯入的教材、播放設定、試用日期和啟用碼，都存在瀏覽器的本機儲存空間。你可以在「我的」下載備份或清除學習紀錄；清除瀏覽器的網站資料會把全部內容刪掉。</p>
+<h2>會連到第三方的功能</h2>
+<ul>
+<li><b>YouTube：</b>播放影片和顯示縮圖時，你的瀏覽器會直接連到 YouTube，Google 可能會使用 Cookie 並收到你的 IP 位址，依 <a href="https://policies.google.com/privacy" rel="noopener">Google 隱私權政策</a>處理。</li>
+<li><b>跟讀的語音辨識：</b>使用瀏覽器內建的功能。某些瀏覽器（例如 Chrome）會把錄音傳到瀏覽器廠商的伺服器轉成文字。Parro 不會收到、也不會保存你的錄音。不想使用的話，可以改用打字輸入。</li>
+<li><b>Google Fonts：</b>載入字型時，Google 會收到你的 IP 位址。</li>
+<li><b>GitHub Pages：</b>網站放在 GitHub 上，GitHub 會因為安全需要記錄訪客的 IP 位址。</li>
+<li data-if="api"><b>AI 功能：</b>使用 AI 翻譯、查詞和跟讀建議時，相關的句子、單字和你的啟用碼會傳到 Parro 的伺服器，再把文字交給 Anthropic 產生結果。伺服器只記錄每組啟用碼當天的使用次數，不保存句子內容。</li>
+<li data-if="goatcounter"><b>瀏覽統計：</b>使用 GoatCounter 統計匿名的瀏覽次數和按鈕點擊次數，不使用 Cookie，也不記錄你的學習內容。</li>
+</ul>
+<p data-if="!goatcounter">Parro 目前沒有使用任何分析或廣告追蹤工具。</p>
+<h2>購買 Pro</h2>
+<p>付款在結帳平台的網頁完成，Parro 不會看到你的信用卡號碼。我們會從平台收到訂單編號、你填的姓名或電子郵件，用來寄啟用碼、處理退款和客服。</p>
+<h2>你的權利</h2>
+<p>你可以要求查詢、更正或刪除我們因為訂單持有的個人資料。依法必須保存的交易紀錄，會保存到法定期限為止。</p>
+
+<h2>聯絡我們</h2>
+<p id="contact">客服聯絡方式會在開始販售前公布在這裡。</p>
+</main>
+<footer><div class="wrap"><span>© 2026 Parro</span><a href="terms.html">服務條款</a><a href="privacy.html">隱私權</a><a href="refund.html">退款說明</a></div></footer>
+<script src="app/config.js"></script>
+<script>
+{const c=globalThis.PARRO_CONFIG||{},s=c.seller||{},el=document.getElementById('contact');
+if(s.contact){el.textContent=(s.name?'經營者：'+s.name+'。':'')+'客服：'+s.contact}
+document.querySelectorAll('[data-if]').forEach(e=>{const [k,no]=e.dataset.if.startsWith('!')?[e.dataset.if.slice(1),1]:[e.dataset.if,0];e.hidden=no?!!c[k]:!c[k]})}
+</script>
+</body>
+</html>

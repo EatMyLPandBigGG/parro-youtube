@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>服務條款｜Parro 外語跟讀</title>
+<meta name="description" content="Parro 外語跟讀的服務條款：服務內容、Pro 方案、智慧財產權和責任範圍。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./"><img src="app/icon-192.png" alt="">Parro</a><a class="cta w" href="app/">開啟 App</a></div></header>
+<main class="wrap">
+<h1>服務條款</h1>
+<p class="soft">最後更新：2026 年 12 月 23 日</p>
+
+<h2>服務內容</h2>
+<p>Parro 是用影片和對話練習外語的網頁 App，提供課文播放、查詞、聽寫、跟讀和單字複習。使用 Parro 就代表你同意這份條款；不同意的話，請停止使用。</p>
+<h2>免費版和 Pro</h2>
+<ul>
+<li>免費版不用註冊，每天的練習次數和可以匯入的教材數量有限制，以 App 裡顯示的為準。</li>
+<li>Pro 是一次付清的使用期限票券，不會自動續訂或自動扣款。期限到了會變回免費版，你的學習紀錄會留著。</li>
+<li>付款後，你會收到一組啟用碼。使用期限從啟用碼上的開始日起算。</li>
+<li>啟用碼只供購買者本人使用，可以用在自己的多台裝置上。公開散布或轉賣的啟用碼會被停用。</li>
+<li>價格和方案內容可能調整。調整不影響已經買好的期限。</li>
+</ul>
+<h2>你匯入的內容</h2>
+<p>你匯入的字幕、文章和圖片存在你自己的瀏覽器裡。請只匯入你有權使用的內容，並只用在個人學習。</p>
+<h2>影片和智慧財產權</h2>
+<p>YouTube 影片的權利屬於原作者，透過 YouTube 官方播放器播放，也適用 <a href="https://www.youtube.com/t/terms" rel="noopener">YouTube 服務條款</a>。影片可能因為作者的設定而無法播放，這不在 Parro 的控制範圍。Parro 與 YouTube、Google 及影片作者沒有關聯。</p>
+<p>Parro 自己撰寫的課程、插圖和程式屬於 Parro。你可以用來個人學習，請不要重製販售。</p>
+<h2>服務的限制</h2>
+<ul>
+<li>跟讀分數是把你說的話轉成文字，再和原句比對算出來的，只供練習參考，不是正式的語言能力評量。</li>
+<li>翻譯和字典內容可能有錯，請不要用在醫療、法律等需要準確翻譯的場合。</li>
+<li>學習紀錄只存在你的瀏覽器裡。清除瀏覽器資料、換裝置，或瀏覽器自動清理時，紀錄可能會消失。請定期用「我的 → 下載備份」保存。</li>
+</ul>
+<h2>責任範圍</h2>
+<p>我們會盡力讓服務正常運作，但不保證不中斷或沒有錯誤。這份條款不會排除或限制法律上不能排除的消費者權利。</p>
+<h2>條款更新和適用法律</h2>
+<p>條款有重要變更時，會在這一頁公布並更新日期。這份條款適用中華民國（臺灣）法律。</p>
+
+<h2>聯絡我們</h2>
+<p id="contact">客服聯絡方式會在開始販售前公布在這裡。</p>
+</main>
+<footer><div class="wrap"><span>© 2026 Parro</span><a href="terms.html">服務條款</a><a href="privacy.html">隱私權</a><a href="refund.html">退款說明</a></div></footer>
+<script src="app/config.js"></script>
+<script>
+{const c=globalThis.PARRO_CONFIG||{},s=c.seller||{},el=document.getElementById('contact');
+if(s.contact){el.textContent=(s.name?'經營者：'+s.name+'。':'')+'客服：'+s.contact}
+document.querySelectorAll('[data-if]').forEach(e=>{const [k,no]=e.dataset.if.startsWith('!')?[e.dataset.if.slice(1),1]:[e.dataset.if,0];e.hidden=no?!!c[k]:!c[k]})}
+</script>
+</body>
+</html>

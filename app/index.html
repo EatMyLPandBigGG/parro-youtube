@@ -24,6 +24,8 @@
 --ground:light-dark(#ff5a36,#2a1720)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+a{color:var(--or)}a.btn{color:inherit}a.btn.main{color:#fff}
 html,body{height:100%;margin:0}
 body{background:var(--ground);color:var(--ink);font:16px/1.55 Nunito,"Noto Sans TC","Noto Sans JP","Noto Sans KR",system-ui,sans-serif;overflow:hidden}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -165,7 +167,7 @@ h1,h2,h3{line-height:1.1;margin:0}
 .wbox ol{margin:0;padding-left:20px;line-height:1.8}
 .wbox a.btn{text-decoration:none;justify-content:center}
 .inst{margin:0 18px;padding:14px 16px;border-radius:16px;background:var(--tint)}
-.inst b{display:block}
+.inst b{display:block}.pad>.inst{margin:0}
 /* home v3 */
 .band{background:var(--or);color:#fff;padding:14px 18px 20px}
 .bt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
@@ -357,6 +359,8 @@ textarea:focus,input:focus,select:focus{border-color:var(--or);outline:0}
 </nav>
 </div>
 
+<script src="config.js"></script>
+<script src="license.js"></script>
 <script>
 {
 /* ---------- sample content (written for this demo) ---------- */
@@ -524,14 +528,35 @@ const LANGS={en:{n:'英語',name:'English',tts:'en',bcp:'en-US',ms:62},ja:{n:'�
 const lgOf=l=>(l&&l.lang)||'en';
 const KIND={video:'影片',book:'書籍',news:'新聞',mine:'我的'};
 const FREE_DRILLS=5; // free dictation + shadowing per day
+const FREE_MINE=2; // lessons of your own on the free plan
 
 /* ---------- state ---------- */
 const S={view:'home',lesson:null,mode:'subs',filter:'all',idx:0,rate:1,playing:-1,plus:false,plan:'year',sheet:null,card:0,flip:false,loop:false,sub:'both',zh:true,fs:0,menu:false,tok:0,ms:0,tab:'video',lv:null,cat:null,q:'',qOpen:false,lm:false,lang:'en',fmt:'all',diff:'all',ro:true};
-const today=(()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()})();
+const dayStr=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+let today=dayStr();
 const ls={get(k,d){try{const v=localStorage.getItem('parro.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('parro.'+k,JSON.stringify(v))}catch{}}};
 let vocab=ls.get('vocab',[]),mine=ls.get('mine',[]),prog=ls.get('prog',{}),usage=ls.get('usage',{day:today,n:0}),streak=ls.get('streak',{last:'',n:0});
-S.plus=ls.get('plus',false);let daily=ls.get('daily',{day:'',n:0});if(daily.day!==today)daily={day:today,n:0};let favs=ls.get('favs',[]),sents=ls.get('sents',[]),recent=ls.get('recent',[]),lastIdx=ls.get('last',{});Object.assign(S,ls.get('view',{}));
+let daily=ls.get('daily',{day:'',n:0});if(daily.day!==today)daily={day:today,n:0};let favs=ls.get('favs',[]),sents=ls.get('sents',[]),recent=ls.get('recent',[]),lastIdx=ls.get('last',{});Object.assign(S,ls.get('view',{}));
 if(usage.day!==today)usage={day:today,n:0};
+/* ---------- Pro: a signed access code, or a one-time free trial ---------- */
+const CFG=globalThis.PARRO_CONFIG||{},PLANS=CFG.plans||[],LIC=globalThis.ParroLicense;
+const onSale=()=>!!(CFG.publicKey&&PLANS.some(p=>p.url));
+let lic=null,trial=ls.get('trial',null);localStorage.removeItem('parro.plus'); // left over from the demo version
+const trialEnd=()=>trial&&CFG.trialDays?LIC.addDays(trial.start,CFG.trialDays-1):'';
+const trialOn=()=>!!trial&&LIC.dayKey()>=trial.start&&LIC.dayKey()<=trialEnd();
+let revoked=[]; // ids of refunded codes; checked after the first paint so a slow network never blocks the app
+const loadRevoked=async()=>{try{const r=await fetch('revoked.json');if(r.ok)revoked=await r.json()}catch{}};
+async function refreshPro(){const code=ls.get('license','');
+ lic=code?await LIC.verify(CFG.publicKey,code,{revoked}):null;const was=S.plus;S.plus=!!lic?.ok||trialOn();return was!==S.plus}
+const WHY={format:'這不是有效的啟用碼，請整段複製貼上',nokey:'啟用功能還沒開放',signature:'啟用碼不正確，請確認有完整複製',expired:'這組啟用碼已經到期',revoked:'這組啟用碼已停用'};
+async function activate(text){await loadRevoked();
+ const r=await LIC.verify(CFG.publicKey,text,{revoked});if(!r.ok){toast(WHY[r.why]);return false}
+ ls.set('license',r.code);await refreshPro();S.sheet=null;paint();toast('Pro 已開通'+(r.end?'，可以用到 '+r.end:''));track('activated');return true}
+function rollDay(){const d=dayStr();if(d===today)return;today=d;daily={day:d,n:0};usage={day:d,n:0};save();refreshPro().then(()=>{if(S.view!=='lesson'&&S.view!=='add')paint()})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollDay()});
+// anonymous counts, only when the owner has set a GoatCounter code in config.js
+const track=n=>{try{window.goatcounter?.count({path:'app-'+n,title:n,event:true})}catch{}};
+if(CFG.goatcounter){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter='https://'+CFG.goatcounter+'.goatcounter.com/count';document.head.append(g)}
 let tts=null,dict=null,sample=null,db=null,uid=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -588,7 +613,7 @@ imp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
 trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'};
 
 /* ---------- helpers ---------- */
-const save=()=>{ls.set('vocab',vocab);ls.set('mine',mine);ls.set('prog',prog);ls.set('usage',usage);ls.set('plus',S.plus);ls.set('streak',streak);ls.set('favs',favs);ls.set('recent',recent);ls.set('last',lastIdx);ls.set('sents',sents);ls.set('view',{sub:S.sub,zh:S.zh,ro:S.ro,fs:S.fs,loop:S.loop,lang:S.lang});ls.set('daily',daily)};
+const save=()=>{ls.set('vocab',vocab);ls.set('mine',mine);ls.set('prog',prog);ls.set('usage',usage);ls.set('streak',streak);ls.set('favs',favs);ls.set('recent',recent);ls.set('last',lastIdx);ls.set('sents',sents);ls.set('view',{sub:S.sub,zh:S.zh,ro:S.ro,fs:S.fs,loop:S.loop,lang:S.lang});ls.set('daily',daily)};
 const toast=m=>{document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.textContent=m;$('app').append(t);setTimeout(()=>t.remove(),2400)};
 const norm=(s,lg='en')=>lg==='ja'?[...s.replace(/[^\p{L}\p{N}]/gu,'')]:lg==='ko'?s.replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean):s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);
 const hasWord=(w,lg='en')=>vocab.some(v=>v.word===w.toLowerCase()&&(v.lang||'en')===lg);
@@ -606,10 +631,10 @@ function grade(v,g){const e=v.ease||2.5,i=v.ivl||0,r=v.reps||0;
 const ivlTxt=n=>n===0?'今天':n<30?n+' 天':Math.round(n/30)+' 個月';
 const myVocab=()=>vocab.filter(v=>(v.lang||'en')===S.lang);
 const dueList=()=>myVocab().filter(v=>!v.due||v.due<=dkey()).sort((a,b)=>(a.last||0)-(b.last||0));
-const markDone=(i)=>{const l=L();if(!l)return;const p=new Set(prog[l.id]||[]);if(!p.has(i))daily.n++;p.add(i);prog[l.id]=[...p];
+const markDone=(i)=>{rollDay();const l=L();if(!l)return;const p=new Set(prog[l.id]||[]);if(!p.has(i))daily.n++;p.add(i);prog[l.id]=[...p];
  if(streak.last!==today){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();streak={last:today,n:streak.last===ys?streak.n+1:1}}save()};
 const pct=l=>Math.round(100*((prog[l.id]||[]).length)/l.lines.length);
-const useDrill=()=>{if(S.plus)return true;if(usage.n>=FREE_DRILLS){openPaywall('今天的免費練習已用完');return false}usage.n++;save();return true};
+const useDrill=()=>{rollDay();if(S.plus)return true;if(usage.n>=FREE_DRILLS){openPaywall('今天的免費練習已用完');return false}usage.n++;save();return true};
 function diff(target,said,lg='en'){const a=norm(target,lg),b=norm(said,lg),n=a.length,m=b.length,D=[...Array(n+1)].map(()=>Array(m+1).fill(0));
  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=a[i]===b[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
  const out=[];let i=0,j=0;while(i<n||j<m){if(i<n&&j<m&&a[i]===b[j]){out.push(['ok',a[i]]);i++;j++}else if(j<m&&(i>=n||D[i][j+1]>=D[i+1][j])){out.push(['add',b[j]]);j++}else{out.push(['miss',a[i]]);i++}}
@@ -741,7 +766,7 @@ function add(){const h=`<div class="pbar" style="background:var(--or);color:#fff
 <label class="lab" for="aYt">YouTube 連結</label><input type="text" id="aYt" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" value="${esc(S.prefill?.yt||'')}">
 <p class="note">會用 YouTube 的播放器播放，縮圖也用這支影片的。只能匯入允許嵌入的影片。</p>
 <label class="lab" for="aCover">封面圖片（選填）</label><input type="file" id="aCover" accept="image/*">
-<p class="note">${sample?`會用 Claude 自動加上中文翻譯${S.lang==='en'?'':'和羅馬拼音'}。`:'無法連到 Claude 時，會先不加翻譯。'}${S.plus?'':' 免費版最多 2 份自訂教材。'}</p>
+<p class="note">${sample?`會用 Claude 自動加上中文翻譯${S.lang==='en'?'':'和羅馬拼音'}。`:'無法連到 Claude 時，會先不加翻譯。'}${S.plus?'':` 免費版最多 ${FREE_MINE} 份自訂教材。`}</p>
 <button class="btn main big" id="addBtn">建立課程</button></form>
 ${sample?`<div class="sec" style="padding-inline:0"><h2>或讓 Claude 幫你寫一課</h2></div>
 <form id="genF"><label class="lab" for="gTopic">主題</label><input type="text" id="gTopic" placeholder="例如：在機場辦理登機">
@@ -767,11 +792,17 @@ function watch(){const v=PICKS.find(x=>x.id===S.watch);if(!v)return home();
 <button class="btn main big" data-a="toLesson">${ico.imp}把這支影片做成課程</button>
 <div class="inst"><b>想要字幕跟著走、點字查詞、聽寫和跟讀？</b><ol><li>在 YouTube 打開這支影片，展開說明欄，按「顯示轉錄稿」。</li><li>全選轉錄稿內容並複製。</li><li>回來按上面的按鈕，貼到「字幕或內容」。</li></ol></div>
 <a class="btn big" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">在 YouTube 開啟</a></div>`}
-function me(){const done=all().filter(l=>pct(l)===100).length;
- return `<section class="band"><h1 style="font-size:30px">${S.plus?'Parro Pro 會員':'免費版'}</h1><p style="margin:6px 0 0">${S.plus?'所有功能都不限次數。':`每天 ${FREE_DRILLS} 次聽寫或跟讀，最多匯入 2 份教材。`}</p></section>
+function me(){const done=all().filter(l=>pct(l)===100).length,left=trialOn()?Math.round((new Date(trialEnd())-new Date(LIC.dayKey()))/864e5)+1:0;
+ const title=lic?.ok?'Parro Pro':trialOn()?'Pro 試用中':'免費版';
+ const sub=lic?.ok?(lic.end?'可以用到 '+lic.end+'。到期後不會自動扣款。':'永久使用。')+(lic.name?' 授權給 '+lic.name+'。':''):trialOn()?`還有 ${left} 天，聽寫、跟讀和匯入都不限次數。`:`每天 ${FREE_DRILLS} 次聽寫或跟讀，最多匯入 ${FREE_MINE} 份教材。`;
+ return `<section class="band"><h1 style="font-size:30px">${title}</h1><p style="margin:6px 0 0">${esc(sub)}</p></section>
 <div class="stats" style="margin-top:16px"><div class="stat"><b>${streakN()}</b><span>連續天數</span></div><div class="stat"><b>${done}</b><span>完成課程</span></div><div class="stat"><b>${vocab.length}</b><span>收藏單字</span></div></div>
-<div class="pad" style="margin-top:20px;display:grid;gap:10px">${S.plus?'<button class="btn big" data-a="cancel">取消 Pro（示範）</button>':'<button class="btn main big" data-a="paywall">看看 Parro Pro</button>'}
-${installBtn()}<button class="btn big" data-a="reset">清除學習紀錄</button><p class="note">學習紀錄只存在這個瀏覽器裡。付款流程為示範，不會收費。</p></div>`}
+<div class="pad" style="margin-top:20px;display:grid;gap:10px">${lic&&!lic.ok?`<p class="inst" style="margin:0"><b>${WHY[lic.why]}</b>${lic.end?'到期日是 '+esc(lic.end)+'。學習紀錄都還在。':''}</p>`:''}${lic?.ok?'':'<button class="btn main big" data-a="paywall">看看 Parro Pro</button>'}
+${CFG.publicKey&&!lic?.ok?'<button class="btn big" data-a="code">輸入啟用碼</button>':''}
+${installBtn()}
+<div class="inst" style="margin:0"><b>備份學習紀錄</b>紀錄只存在這個瀏覽器裡。換手機或清除瀏覽器資料前，先下載備份檔。<div class="row" style="margin-top:10px"><button class="btn" data-a="export" style="background:var(--card)">下載備份</button><label class="btn" style="background:var(--card);cursor:pointer">還原備份<input type="file" id="impF" accept="application/json,.json" hidden></label></div></div>
+<button class="btn big" data-a="reset">清除學習紀錄</button>
+<p class="note"><a href="../terms.html" target="_blank" rel="noopener">服務條款</a>　<a href="../privacy.html" target="_blank" rel="noopener">隱私權</a>　<a href="../refund.html" target="_blank" rel="noopener">退款說明</a>${CFG.seller?.contact?'　客服：'+esc(CFG.seller.contact):''}</p></div>`}
 
 function paint(){const m=$('main');
  m.innerHTML=S.view==='watch'?watch():S.view==='lesson'?lesson():S.view==='add'?add():S.view==='vocab'?vocabV():S.view==='saved'?saved():S.view==='me'?me():home();
@@ -780,14 +811,20 @@ function paint(){const m=$('main');
  if(S.view==='lesson')paintSubs();renderSheet()}
 
 /* ---------- sheets ---------- */
-function openPaywall(reason){S.sheet={k:'pay',reason};renderSheet()}
+function openPaywall(reason){S.sheet={k:'pay',reason};renderSheet();track('paywall')}
 function renderSheet(){document.querySelector('.scrim')?.remove();if(!S.sheet)return;const d=document.createElement('div');d.className='scrim';
- if(S.sheet.k==='pay'){const P=[['year','年繳','NT$1,290','平均每月約 NT$108','最划算'],['q','季繳','NT$690','平均每月 NT$230',''],['m','月繳','NT$339','隨時可停','']];
+ if(S.sheet.k==='pay'){const sale=onSale(),can=CFG.trialDays&&!trial,cur=PLANS.find(p=>p.id===S.plan)||PLANS[0];
+  const ben=[['練習不設限','聽寫和跟讀沒有次數上限'],['匯入不限量','自己的字幕和文章都能放'],...(CFG.api?[['AI 小幫手','自動翻譯、查詞解釋和跟讀建議']]:[])];
   d.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Parro Pro"><div class="pw">${bird()}<div><h3>Parro Pro</h3><p style="margin:4px 0 0">${esc(S.sheet.reason||'想練多少就練多少')}</p></div><button class="icon close" data-a="closeSheet" aria-label="關閉">${ico.x}</button></div>
-<div class="pro">${[['課程隨你選','英、日、韓全部課程'],['練習不設限','聽寫和跟讀沒有次數上限'],['匯入不限量','自己的字幕和文章都能放'],['AI 小幫手','查詞解釋和發音回饋']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
-${P.map(([k,t,p,sub,hot])=>`<button class="prow" data-plan="${k}" aria-pressed="${S.plan===k}"><span class="rd"></span><div><b>${t}</b>${hot?`<span class="hot">${hot}</span>`:''}<small>${sub}</small></div><span class="pp2">${p}</span></button>`).join('')}
-<button class="btn main big" style="margin-top:16px" data-a="buy">升級 Pro（${P.find(x=>x[0]===S.plan)[1]}）</button>
-<p class="fine">示範版：按下後直接開通，不會收費。正式上架時改用 App Store／Google Play 內購。</p></div>`}
+<div class="pro">${ben.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
+${can?`<button class="btn main big" data-a="trial">免費試用 ${CFG.trialDays} 天</button><p class="fine" style="margin-bottom:14px">不用信用卡，到期會自動變回免費版。</p>`:''}
+${PLANS.map(p=>`<button class="prow" data-plan="${esc(p.id)}" aria-pressed="${cur.id===p.id}"><span class="rd"></span><div><b>${esc(p.name)}</b>${p.hot?`<span class="hot">${esc(p.hot)}</span>`:''}<small>${esc(p.note)}</small></div><span class="pp2">${esc(p.price)}</span></button>`).join('')}
+${sale?(cur.url?`<a class="btn ${can?'':'main'} big" style="margin-top:16px;text-decoration:none" data-a="buy" href="${esc(cur.url)}" target="_blank" rel="noopener">購買${esc(cur.name)} ${esc(cur.price)}</a>`:'<button class="btn big" style="margin-top:16px" disabled>這個方案還沒開賣</button>')+`<p class="fine">一次付清，到期不會自動扣款。付款後會收到啟用碼。購買前請看 <a href="../refund.html" target="_blank" rel="noopener">退款說明</a>。</p>`
+ :`<p class="fine" style="margin-top:14px">Pro 還沒開賣，以上是預計價格，現在不會收費。</p>`}
+${CFG.publicKey?'<button class="btn big" style="margin-top:8px" data-a="code">我有啟用碼</button>':''}</div>`}
+ else if(S.sheet.k==='code'){d.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="輸入啟用碼"><button class="icon close" data-a="closeSheet" aria-label="關閉">${ico.x}</button><h3>輸入啟用碼</h3>
+<label class="lab" for="codeIn">啟用碼</label><textarea id="codeIn" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PARRO1.…">${esc(S.sheet.text||'')}</textarea>
+<p class="note">整段複製貼上就可以，貼整個啟用連結也行。</p><button class="btn main big" style="margin-top:12px" data-a="activate">開通 Pro</button></div>`}
  else if(S.sheet.k==='opts'){const SUBS=[['both','原文＋中文'],['en','只有原文'],['zh','只有中文'],['off','不顯示']];
   d.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="播放設定"><button class="icon close" data-a="closeSheet" aria-label="關閉">${ico.x}</button><h3>播放設定</h3>
 <div class="opt"><span class="lab">畫面上的字幕</span><div class="seg2" style="padding:0">${SUBS.map(([k,t])=>`<button data-a="sm:${k}" aria-pressed="${S.sub===k}">${t}</button>`).join('')}</div>
@@ -875,9 +912,12 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a],[
  case'scoreS':{const said=(S.heard||'').trim()||$('sIn').value.trim();if(!said){toast('先跟讀或輸入你說的內容');break}if(!useDrill())break;scoreShadow(said);break}
  case'paywall':openPaywall();break;
  case'closeSheet':S.sheet=null;renderSheet();break;
- case'buy':S.plus=true;S.sheet=null;save();paint();toast('已開通 Pro（示範）');break;
- case'cancel':S.plus=false;save();paint();break;
- case'reset':prog={};streak={last:'',n:0};usage={day:today,n:0};save();paint();toast('已清除學習紀錄');break;
+ case'buy':track('checkout-'+S.plan);break; // the link itself opens the checkout page
+ case'trial':if(!trial){trial={start:LIC.dayKey()};ls.set('trial',trial);await refreshPro();S.sheet=null;paint();toast('Pro 試用開始，可以用到 '+trialEnd());track('trial')}break;
+ case'code':S.sheet={k:'code'};renderSheet();$('codeIn')?.focus();break;
+ case'activate':{const v=$('codeIn').value;if(!v.trim()){toast('先貼上啟用碼');break}t.disabled=true;if(!await activate(v))t.disabled=false;break}
+ case'export':{const url=URL.createObjectURL(new Blob([JSON.stringify(makeBackup(),null,1)],{type:'application/json'})),k=document.createElement('a');k.href=url;k.download='parro-backup-'+LIC.dayKey()+'.json';k.click();setTimeout(()=>URL.revokeObjectURL(url),5e3);toast('備份檔已下載');break}
+ case'reset':if(!confirm('要清除所有進度、連續天數和今日次數嗎？收藏的單字、句子和匯入的教材會留著。'))break;prog={};streak={last:'',n:0};lastIdx={};recent=[];daily={day:today,n:0};save();paint();toast('已清除學習紀錄');break;
  case'spkWord':say([{text:S.sheet.word,voice:'airy',id:'w'}],S.sheet.lang);break;
  case'saveWord':{const w=S.sheet;if(hasWord(w.word,w.lang))break;vocab.unshift({word:w.word,lang:w.lang,due:dkey(),ivl:0,ease:2.5,reps:0,ph:w.ph||'',pos:w.pos||'',mean:w.mean&&!w.mean.startsWith('（')&&!w.mean.startsWith('查詢')&&!w.mean.startsWith('需要')?w.mean:'',ex:w.ex||w.ctx||''});save();toast('已加入詞彙，今天開始複習');S.sheet=null;paint();break}
  case'flip':S.flip=!S.flip;paint();break;
@@ -890,12 +930,12 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a],[
 function scoreShadow(said){const l=L(),d=diff(l.lines[S.idx].en,said,lgOf(l));S.said=said;
  $('res').innerHTML=`<div class="score"><b style="color:${d.score>=80?'var(--ok)':'var(--bad)'}">${d.score}%</b><span class="note">${d.score>=90?'太棒了，發音很清楚！':d.score>=70?'不錯，再注意紅色的字。':'再聽一次原音，跟著節奏念。'}</span></div><div class="result">${d.html}</div>${sample?`<button class="btn" style="margin-top:12px" data-a="aiFb">${ico.star}AI 發音回饋</button><div id="fb"></div>`:''}`;
  if(d.score>=80)markDone(S.idx)}
-document.addEventListener('change',async e=>{if(e.target.id!=='aYt')return;const m=e.target.value.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/);if(!m||$('aT').value.trim())return;
+document.addEventListener('change',async e=>{if(e.target.id==='impF'){const f=e.target.files[0];if(f)await restore(f);e.target.value='';return}if(e.target.id!=='aYt')return;const m=e.target.value.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/);if(!m||$('aT').value.trim())return;
  try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+m[1]));if(!r.ok){toast(r.status===401||r.status===403?'這支影片不允許嵌入':'找不到這支影片');return}const j=await r.json();if(!$('aT').value.trim())$('aT').value=String(j.title||'')}catch{}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('hb').innerHTML=homeBody()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;renderSheet()}});
 document.addEventListener('submit',async e=>{e.preventDefault();
- if(e.target.id==='addF'){if(!S.plus&&mine.length>=2){openPaywall('免費版最多 2 份自訂教材');return}
+ if(e.target.id==='addF'){if(!S.plus&&mine.length>=FREE_MINE){openPaywall(`免費版最多 ${FREE_MINE} 份自訂教材`);return}
   const title=$('aT').value.trim(),body=$('aBody').value.trim();if(!title||!body)return;
   if($('aYt').value.trim()&&!/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/.test($('aYt').value)){toast('看不懂這個 YouTube 連結');return}
   const lg=S.lang,LG=LANGS[lg];
@@ -907,7 +947,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();
   const l={id:'m'+Date.now(),lang:lg,yt:ytm?ytm[1]:'',cover,type:ytm?'video':$('aType').value,title,level:'自訂',mins:Math.max(1,Math.round(sents.length/3)),scene:['#ff8a3d','#e8461f'],lines:sents.map((en,i)=>({en,...(timed[i]&&ytm?{t:timed[i].t,e:timed[i].e}:{}),ro:String(tr[i]?.ro||''),zh:String(tr[i]?.zh||(typeof tr[i]==='string'?tr[i]:''))}))};
   mine.unshift(l);save();S.lesson=l.id;S.view='lesson';S.mode='subs';S.idx=0;paint();toast('課程已建立')}
  if(e.target.id==='genF'){const topic=$('gTopic').value.trim()||'daily life';const lv=$('gLv').value;const b=$('genBtn');
-  if(!S.plus&&mine.length>=2){openPaywall('免費版最多 2 份自訂教材');return}
+  if(!S.plus&&mine.length>=FREE_MINE){openPaywall(`免費版最多 ${FREE_MINE} 份自訂教材`);return}
   b.disabled=true;b.textContent='Claude 撰寫中…';
   const lg=S.lang,LG=LANGS[lg];
   try{const r=await sample.json(`Write a short, natural ${LG.name} dialogue for a ${lv} (CEFR) learner about: ${topic}. Two speakers with simple first names written in ${LG.name}, 6 to 8 lines. Return JSON {"title":"short Traditional Chinese title","lines":[{"sp":"name","en":"the line in ${LG.name}","ro":"${lg==='en'?'empty string':lg==='ja'?'Hepburn romaji':'Revised Romanization'}","zh":"Traditional Chinese (Taiwan) translation"}]}.`,{modelTier:'default'});
@@ -915,6 +955,25 @@ document.addEventListener('submit',async e=>{e.preventDefault();
    const l={id:'m'+Date.now(),lang:lg,type:'video',title:String(r.title||topic),level:lv,mins:2,scene:['#ffd23f','#ff5a36'],lines};mine.unshift(l);save();S.lesson=l.id;S.view='lesson';S.mode='subs';S.idx=0;paint();toast('新課程完成')}
   catch(err){b.disabled=false;b.textContent='生成'+LANGS[S.lang].n+'對話課程';toast(err?.code==='not_granted'?'需要允許使用 Claude':'生成失敗，請再試一次')}}
 });
+
+/* ---------- backup ---------- */
+const makeBackup=()=>({app:'parro',v:1,at:new Date().toISOString(),vocab,mine,prog,streak,favs,sents,recent,last:lastIdx,daily,license:ls.get('license','')});
+// A backup file can come from anywhere, so every field is rebuilt with the type the app expects.
+function cleanBackup(b){if(!b||b.app!=='parro')return null;
+ const str=(v,n=2000)=>typeof v==='string'?v.slice(0,n):'',num=v=>typeof v==='number'&&isFinite(v)?v:undefined,arr=v=>Array.isArray(v)?v:[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},lang=v=>LANGS[v]?v:'en',id=v=>str(v,60).replace(/[^\w-]/g,''),hex=(v,d)=>/^#[0-9a-f]{3,8}$/i.test(v)?v:d,opt=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!==undefined));
+ return{
+ vocab:arr(b.vocab).filter(v=>v&&str(v.word)).map(v=>opt({word:str(v.word,80),lang:lang(v.lang),due:/^\d{4}-\d\d-\d\d$/.test(v.due)?v.due:dkey(),ivl:num(v.ivl)??0,ease:num(v.ease)??2.5,reps:num(v.reps)??0,last:num(v.last),ph:str(v.ph,200),pos:str(v.pos,60),mean:str(v.mean),ex:str(v.ex)})),
+ mine:arr(b.mine).filter(l=>l&&id(l.id)&&arr(l.lines).some(x=>x&&str(x.en))).map(l=>({id:id(l.id),lang:lang(l.lang),yt:/^[\w-]{11}$/.test(l.yt)?l.yt:'',cover:str(l.cover,4e5).startsWith('data:image/jpeg;base64,')?str(l.cover,4e5).replace(/[^\w:;,/+=]/g,''):'',type:KIND[l.type]?l.type:'video',title:str(l.title,200),level:str(l.level,10),mins:num(l.mins)??1,scene:[hex(l.scene?.[0],'#ff8a3d'),hex(l.scene?.[1],'#e8461f')],lines:arr(l.lines).filter(x=>x&&str(x.en)).map(x=>opt({sp:str(x.sp,60)||undefined,en:str(x.en),ro:str(x.ro),zh:str(x.zh),t:num(x.t),e:num(x.e)}))})),
+ sents:arr(b.sents).filter(z=>z&&str(z.en)).map(z=>({lid:id(z.lid),lang:lang(z.lang),i:num(z.i)??0,en:str(z.en),zh:str(z.zh)})),
+ prog:Object.fromEntries(Object.entries(obj(b.prog)).map(([k,v])=>[id(k),arr(v).filter(Number.isInteger)])),
+ last:Object.fromEntries(Object.entries(obj(b.last)).filter(([,v])=>Number.isInteger(v)).map(([k,v])=>[id(k),v])),
+ favs:arr(b.favs).map(id).filter(Boolean),recent:arr(b.recent).map(id).filter(Boolean).slice(0,12),
+ streak:{last:str(b.streak?.last,12),n:num(b.streak?.n)??0},daily:{day:str(b.daily?.day,12),n:num(b.daily?.n)??0},license:str(b.license,2000)}}
+async function restore(file){let b=null;try{b=cleanBackup(JSON.parse(await file.text()))}catch{}
+ if(!b){toast('這不是 Parro 的備份檔');return}
+ if(!confirm(`備份裡有 ${b.vocab.length} 個單字、${b.mine.length} 份教材。還原會取代這個瀏覽器現有的學習紀錄，要繼續嗎？`))return;
+ vocab=b.vocab;mine=b.mine;sents=b.sents;prog=b.prog;lastIdx=b.last;favs=b.favs;recent=b.recent;streak=b.streak;daily=b.daily.day===today?b.daily:{day:today,n:0};save();
+ if(b.license&&!lic?.ok){ls.set('license',b.license);await refreshPro()}paint();toast('備份已還原')}
 
 /* ---------- install as an app ---------- */
 let deferredInstall=null;
@@ -930,9 +989,12 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({view:S.view,lesson:S.lesson,mode:S.mode,idx:S.idx,fmt:S.fmt,diff:S.diff,cat:S.cat}));
 const start=d=>{if(d&&d.view){Object.assign(S,d);if(S.view==='lesson'&&!L())S.view='home'}
- const hm=location.hash.match(/^#watch-([\w-]{11})$/);if(hm&&PICKS.some(x=>x.id===hm[1])){S.watch=hm[1];S.view='watch';S.lang='en'}else if(location.hash==='#new'){S.view='add'}
- if(location.hash)history.replaceState(null,'',location.pathname);paint()};
-hot?.ready?hot.ready(start):start(hot?.data??{});
+ const hm=location.hash.match(/^#watch-([\w-]{11})$/);if(hm&&PICKS.some(x=>x.id===hm[1])){S.watch=hm[1];S.view='watch';S.lang='en'}else if(location.hash==='#new'){S.view='add'}else if(location.hash==='#plans'){S.view='me';if(!S.plus)S.sheet={k:'pay'}}
+ const code=/^#pro=/.test(location.hash)?decodeURIComponent(location.hash.slice(5)):'';
+ if(location.hash)history.replaceState(null,'',location.pathname);paint();if(code)activate(code);
+ navigator.storage?.persist?.().catch(()=>{});
+ if(ls.get('license',''))loadRevoked().then(refreshPro).then(ch=>{if(ch)paint()})};
+refreshPro().catch(()=>{}).then(()=>hot?.ready?hot.ready(start):start(hot?.data??{}));
 const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 use('tts').then(t=>{if(!t)return;tts=t;t.onLine?.(({id})=>onLine(id));t.onPosition?.(({ms})=>onPos(ms));t.onState?.(({state})=>{if(state==='idle'&&S.playing>=0){}})});
 use('sample').then(s=>{if(!s)return;sample=s;if(S.view==='add')paint()});

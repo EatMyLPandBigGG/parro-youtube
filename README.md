@@ -9,6 +9,18 @@
   - 點字查詞、聽寫、跟讀、間隔重複複習
   - 學習紀錄只存在使用者自己的瀏覽器
 
+- `app/config.js`：價格、結帳連結、客服、試用天數。開賣步驟見 [docs/SELLING.md](docs/SELLING.md)
+- `admin/`：賣家的發碼工具（私鑰不會離開瀏覽器）
+- `terms.html`、`privacy.html`、`refund.html`：條款、隱私權、退款說明
+
+## 測試
+
+```
+npm test
+```
+
+需要 Node.js 22 和 Playwright。
+
 ## 本機預覽
 
 ```

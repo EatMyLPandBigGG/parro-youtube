@@ -1,7 +1,7 @@
 // Parro service worker: keeps the app itself available offline.
 // YouTube videos, thumbnails and fonts always come from the network.
-const CACHE = 'parro-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const CACHE = 'parro-v2';
+const SHELL = ['./', 'index.html', 'config.js', 'license.js', 'revoked.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
