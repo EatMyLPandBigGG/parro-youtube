@@ -11,6 +11,7 @@
 
 - `app/config.js`：價格、結帳連結、客服、試用天數。開賣步驟見 [docs/SELLING.md](docs/SELLING.md)
 - `admin/`：賣家的發碼工具（私鑰不會離開瀏覽器）
+- `app/dict/`：離線英漢字典（約 4.8 萬字），由 `tools/build-dict.mjs` 從 [ECDICT](https://github.com/skywind3000/ECDICT)（MIT 授權）產生，人工修正放在 `tools/dict-fixes.json`
 - `terms.html`、`privacy.html`、`refund.html`：條款、隱私權、退款說明
 
 ## 測試

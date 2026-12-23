@@ -103,3 +103,23 @@ test('website: plans follow config.js, and legal pages show the seller', async (
   for (const f of ['terms', 'privacy', 'refund']) { await p.goto(`${srv.base}/${f}.html`); assert.ok((await p.innerText('main')).length > 200); }
   assert.deepEqual(e, []); await c.close();
 });
+const word = async (page, w) => { await page.locator(`#lines [data-w="${w}"]`).first().click(); await page.waitForFunction(() => { const m = document.querySelector('.wl .ms'); return m && !m.textContent.includes('查詢中'); }); return page.innerText('.sheet'); };
+test('tapping a word shows the offline dictionary, and saves it', async () => {
+  const { page, ctx, errors } = await open(); await page.click('[data-open=interview]');
+  assert.match(await word(page, 'designed'.slice(0, 6)), /設計/); await page.click('[data-a=closeSheet]');
+  assert.match(await word(page, "I've"), /我已經/); await page.click('[data-a=closeSheet]');
+  const s = await word(page, 'worked'); assert.match(s, /work 的過去式／過去分詞/); assert.match(s, /工作/);
+  await page.click('[data-a=saveWord]'); await toast(page, '已加入詞彙'); await page.click('#tabs [data-v=vocab]'); await page.locator('.card').click(); assert.match(await page.innerText('.card'), /工作/);
+  assert.deepEqual(errors, []); await ctx.close();
+});
+test('import: fragments are joined, Chinese is matched by time, and the lesson can be deleted', async () => {
+  const { page, ctx, errors } = await open({ url: '/app/#new' }); page.on('dialog', d => d.accept());
+  const fill = async (t, zh) => { await page.fill('#aT', t); await page.fill('#aBody', '0:01\nSo in college,\n0:03\nI was a government major.\n0:06\nIt was fun.\n0:08\nReally.'); await page.fill('#aZh', zh); await page.click('#addBtn'); };
+  await fill('一', '一句。\n兩句。'); await toast(page, '句數對不起來');
+  await fill('一', '0:01\n大學時\n0:03\n我主修政治。\n0:06\n很好玩。\n0:08\n真的。'); await toast(page, '課程已建立');
+  const lines = await page.locator('#lines .ln').allInnerTexts(); assert.equal(lines.length, 3); assert.match(lines[0], /So in college, I was a government major\.[\s\S]*大學時我主修政治。/);
+  assert.match(await word(page, 'college'), /大學/); await page.click('[data-a=closeSheet]');
+  await page.click('#tabs [data-v=saved]'); await page.click('[data-dm]'); await toast(page, '教材已刪除');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage['parro.mine']).length), 0);
+  assert.deepEqual(errors, []); await ctx.close();
+});
