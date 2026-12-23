@@ -15,6 +15,7 @@
 <style>
 :root{color-scheme:light dark;--or:#ff5a36;--yl:#ffd23f;--ink:light-dark(#1d1b2f,#f4f1ff);--soft:light-dark(#615e75,#b3afc8);--bg:light-dark(#fff,#16141d);--tint:light-dark(#fff1ea,#261d26);--line:light-dark(#efe7e1,#332e40);--card:light-dark(#fff,#201d2a);--ok:light-dark(#11a36a,#3ad497)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
@@ -209,15 +210,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <div class="hd"><div><h2>先免費練，覺得有用再升級</h2></div></div>
 <div class="pl2">
 <div class="pc"><h3>免費版</h3><div class="pr">NT$0</div><ul><li>所有內建課程和精選影片</li><li>每天 5 次聽寫或跟讀</li><li>匯入 2 部自己的影片或文章</li><li>單字收藏與間隔複習</li></ul></div>
-<div class="pc pro"><h3>Parro Pro<span class="soon">即將推出</span></h3><div class="pr">NT$1,290 <small>／年（預計）</small></div><ul><li>聽寫和跟讀不限次數</li><li>匯入影片和文章不限量</li><li>AI 查詞解釋和發音回饋</li><li>也會有季繳、月繳方案</li></ul></div>
+<div class="pc pro"><h3>Parro Pro<span class="soon" id="soon">即將推出</span></h3><div class="pr" id="price">NT$1,290 <small>／年（預計）</small></div><ul><li>聽寫和跟讀不限次數</li><li>匯入影片和文章不限量</li><li id="aiLi" hidden>AI 自動翻譯字幕、查詞和跟讀建議</li><li>一次付清，到期不會自動扣款</li></ul><p style="margin:16px 0 0"><a class="cta o" href="app/#plans" id="buyA">免費試用 7 天</a></p></div>
 </div>
 </div></section>
 
 <section class="band" id="faq"><div class="wrap">
 <div class="hd"><div><h2>常見問題</h2></div></div>
-<details><summary>真的免費嗎？要註冊嗎？</summary><p>免費版不用註冊就能用。Pro 方案還沒開賣，App 裡的升級畫面目前只是示範，不會收費。</p></details>
+<details><summary>真的免費嗎？要註冊嗎？</summary><p>免費版不用註冊，一直都能用。想要不限次數練習，可以在 App 裡免費試用 Pro 7 天，不用填信用卡，到期會自動變回免費版。</p></details>
 <details><summary>可以用任何 YouTube 影片嗎？</summary><p>可以用允許嵌入播放的影片。貼上影片連結，再貼上字幕（.srt、.vtt，或 YouTube「顯示轉錄稿」複製的內容），字幕就會跟著影片同步。有些影片的作者關閉了嵌入，那種影片只能到 YouTube 看。</p></details>
-<details><summary>我的學習紀錄存在哪裡？</summary><p>存在你自己的瀏覽器裡，不會上傳。換手機或清除瀏覽器資料，紀錄就會不見。</p></details>
+<details><summary>我的學習紀錄存在哪裡？</summary><p>存在你自己的瀏覽器裡，不會上傳。換手機或清除瀏覽器資料前，在 App 的「我的」下載備份檔，之後就能還原。</p></details>
 <details><summary>影片的版權呢？</summary><p>影片和字幕的版權屬於原作者。Parro 透過 YouTube 官方播放器播放，不會下載或轉存影片。請只匯入你有權使用的字幕做個人學習。</p></details>
 <details><summary>支援哪些裝置？</summary><p>新版的 iPhone、iPad、Android 手機和電腦瀏覽器都可以。語音跟讀需要瀏覽器支援語音辨識，建議用 Chrome 或 Safari。</p></details>
 </div></section>
@@ -229,10 +230,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>© 2026 Parro</span><span>影片版權屬原作者。Parro 與 YouTube、Google 沒有關聯。</span></div></footer>
+<footer><div class="wrap"><span>© 2026 Parro</span><span>影片版權屬原作者。Parro 與 YouTube、Google 沒有關聯。</span><span><a href="terms.html">服務條款</a>　<a href="privacy.html">隱私權</a>　<a href="refund.html">退款說明</a></span></div></footer>
 
+<script src="app/config.js"></script>
 <script>
 {
+// the plans block follows app/config.js, so prices only live in one place
+const C=globalThis.PARRO_CONFIG||{},P=C.plans||[],sale=!!(C.publicKey&&P.some(p=>p.url)),top=P.find(p=>p.url)||P[0],$=id=>document.getElementById(id);
+if(top){$('price').innerHTML='';$('price').append(top.price+' ');const s=document.createElement('small');s.textContent='／'+top.name+(sale?'':'（預計）');$('price').append(s)}
+$('soon').hidden=sale;$('aiLi').hidden=!C.api;if(!C.trialDays)$('buyA').textContent=sale?'購買 Pro':'看看 Pro';else $('buyA').textContent='免費試用 '+C.trialDays+' 天';
+if(C.goatcounter){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter='https://'+C.goatcounter+'.goatcounter.com/count';document.head.append(g)}
 const LVC={A1:'#43b649',A2:'#2e8b3a',B1:'#f2b51d',B2:'#ff8a1f',C1:'#d62828',C2:'#5b3cc4'};
 const PICKS=[
 ['arj7oStGLkU','B2','拖延大師的腦袋裡在想什麼','TED · Tim Urban'],

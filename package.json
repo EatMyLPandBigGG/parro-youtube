@@ -1,0 +1,10 @@
+{
+  "name": "parro",
+  "private": true,
+  "type": "module",
+  "description": "Parro 外語跟讀：網站、網頁 App 和產生內容的工具",
+  "scripts": {
+    "serve": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
