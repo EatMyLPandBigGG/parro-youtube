@@ -1,0 +1,12 @@
+{
+  "appId": "io.github.eatmylpandbiggg.parro",
+  "appName": "Parro",
+  "webDir": "app",
+  "backgroundColor": "#ff5a36",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never"
+  }
+}

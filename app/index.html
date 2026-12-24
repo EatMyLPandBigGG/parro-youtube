@@ -153,7 +153,7 @@ h1,h2,h3{line-height:1.1;margin:0}
 #ytwrap{position:relative;aspect-ratio:16/9;background:#000}
 #ytwrap iframe,#ytwrap #ytbox{position:absolute;inset:0;width:100%;height:100%;border:0}
 #ytwrap .sub{pointer-events:none;bottom:52px}
-.thumb img.yt,.vt img.yt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb img.yt,.vt img.yt,.vid img.yt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .dict a{color:var(--or);font-weight:800}
 /* picks + watch */
 .ytc{flex:none;width:min(64vw,250px);text-align:left;scroll-snap-align:start;padding:0}
@@ -183,7 +183,7 @@ h1,h2,h3{line-height:1.1;margin:0}
 #q{width:100%;font-size:16px;padding:12px 14px;border:0;background:#fff;color:#1d1b2f;border-radius:14px}
 .h2r{display:flex;align-items:center;gap:6px;padding:20px 18px 10px;font-size:20px;font-weight:900}
 .h2r .x{margin-left:auto;font-size:14px;color:var(--or);font-weight:800;min-height:36px}
-.seg2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 18px}
+.seg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px;padding:0 18px}
 .seg2 button{min-height:44px;border-radius:12px;border:2px solid var(--line);font-weight:800}
 .seg2 button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .diff{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:10px 18px 0}
@@ -197,7 +197,11 @@ h1,h2,h3{line-height:1.1;margin:0}
 .tiles button[aria-pressed=true]{border-color:var(--ink)}
 .imp{display:flex;gap:12px;align-items:center;margin:18px;padding:16px;border:2px dashed var(--or);border-radius:18px;text-align:left;width:calc(100% - 36px)}
 .imp svg{width:36px;height:36px;color:var(--or);flex:none}
-.imp b{display:block;font-size:17px}.imp span{color:var(--soft);font-size:14px}
+.imp b{display:block;font-size:17px}
+.native [data-a=paywall]{display:none}.imp span{color:var(--soft);font-size:14px}
+.item.np{grid-template-columns:64px minmax(0,1fr)}
+.ki{height:64px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:800;color:var(--soft)}
+.ki svg{width:26px;height:26px}
 .item .tag2{font-size:12px;font-weight:800;border-radius:6px;padding:0 6px;color:#fff}
 .tl{display:flex;align-items:center;gap:10px;padding:6px 14px;font-size:14px;font-weight:700;color:var(--soft)}
 .tl .pg{flex:1;height:28px;display:flex;align-items:center;cursor:pointer}
@@ -522,7 +526,8 @@ const CATS=[['life','日常','#b86b2e'],['travel','旅行','#0fa3b1'],['film','�
 const catIcon=(k,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CATI[k]||''}</svg>`;
 const LANGS={en:{n:'英語',name:'English',tts:'en',bcp:'en-US',ms:62},ja:{n:'日語',name:'Japanese',tts:'ja',bcp:'ja-JP',ms:150},ko:{n:'韓語',name:'Korean',tts:'ko',bcp:'ko-KR',ms:115}};
 const lgOf=l=>(l&&l.lang)||'en';
-const KIND={video:'影片',book:'書籍',news:'新聞',mine:'我的'};
+const KIND={video:'影片',dialog:'對話',book:'閱讀',news:'新聞',mine:'我的'};
+const kindOf=l=>l.yt?'video':l.type==='video'?'dialog':l.type;
 const FREE_DRILLS=5; // free dictation + shadowing per day
 
 /* ---------- state ---------- */
@@ -530,7 +535,8 @@ const S={view:'home',lesson:null,mode:'subs',filter:'all',idx:0,rate:1,playing:-
 const today=(()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()})();
 const ls={get(k,d){try{const v=localStorage.getItem('parro.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('parro.'+k,JSON.stringify(v))}catch{}}};
 let vocab=ls.get('vocab',[]),mine=ls.get('mine',[]),prog=ls.get('prog',{}),usage=ls.get('usage',{day:today,n:0}),streak=ls.get('streak',{last:'',n:0});
-S.plus=ls.get('plus',false);let daily=ls.get('daily',{day:'',n:0});if(daily.day!==today)daily={day:today,n:0};let favs=ls.get('favs',[]),sents=ls.get('sents',[]),recent=ls.get('recent',[]),lastIdx=ls.get('last',{});Object.assign(S,ls.get('view',{}));
+const NATIVE=!!window.Capacitor?.isNativePlatform?.(),NP=window.Capacitor?.Plugins||{};
+S.plus=NATIVE||ls.get('plus',false);let daily=ls.get('daily',{day:'',n:0});if(daily.day!==today)daily={day:today,n:0};let favs=ls.get('favs',[]),sents=ls.get('sents',[]),recent=ls.get('recent',[]),lastIdx=ls.get('last',{});Object.assign(S,ls.get('view',{}));
 if(usage.day!==today)usage={day:today,n:0};
 let tts=null,dict=null,sample=null,db=null,uid=null;
 const $=id=>document.getElementById(id);
@@ -552,14 +558,8 @@ const bird=(c='#ff5a36')=>`<svg class="bird" viewBox="0 0 220 200" aria-hidden="
 <path d="M140 74c22-2 34 10 32 26-10-8-20-10-30-8z" fill="#ffd23f"/><path d="M142 92c10-2 20 0 30 8-10 4-22 4-30 0z" fill="#d99b00"/>
 <rect x="58" y="118" width="54" height="40" rx="6" fill="#fff" transform="rotate(-8 85 138)"/><path d="M62 124l44-6M64 134l44-6M66 144l30-4" stroke="#ffb36b" stroke-width="4" stroke-linecap="round"/>
 </svg>`;
-const scene=(l,big)=>{if(l.yt&&/^[\w-]{11}$/.test(l.yt))return `<img class="yt" src="https://i.ytimg.com/vi/${l.yt}/hqdefault.jpg" alt="" loading="lazy">`;if(typeof l.cover==='string'&&l.cover.startsWith('data:image/jpeg;base64,'))return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${l.cover}" width="320" height="180" preserveAspectRatio="xMidYMid slice"/></svg>`;const[a,b]=l.scene||['#ffb36b','#ff5a36'];const g='g'+l.id+(big?'b':'');
-const people=l.type==='video'?`<g><circle cx="105" cy="78" r="15" fill="#ffe0c2"/><path d="M80 130c0-26 12-38 25-38s25 12 25 38z" fill="#1d1b2f" opacity=".85"/>
-<circle cx="215" cy="76" r="15" fill="#c98a5e"/><path d="M190 130c0-26 12-38 25-38s25 12 25 38z" fill="#fff" opacity=".9"/></g>`
-:l.type==='book'?`<g><path d="M80 120l80-14 80 14V58l-80-14-80 14z" fill="#fff"/><path d="M160 44v62" stroke="#0003" stroke-width="3"/><path d="M96 70l48-8M96 82l48-8M96 94l36-6M176 62l48 8M176 74l48 8M176 86l36 6" stroke="#ff8a3d" stroke-width="4" stroke-linecap="round"/></g>`
-:l.type==='news'?`<g><rect x="90" y="40" width="140" height="92" rx="8" fill="#fff"/><rect x="102" y="52" width="60" height="38" rx="4" fill="${a}"/><path d="M172 56h46M172 68h46M172 80h30M102 102h116M102 114h90" stroke="#1d1b2f55" stroke-width="5" stroke-linecap="round"/></g>`
-:`<g><rect x="100" y="44" width="120" height="86" rx="10" fill="#fff"/><path d="M118 66h84M118 82h84M118 98h60" stroke="${b}" stroke-width="6" stroke-linecap="round"/></g>`;
-return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
-<rect width="320" height="180" fill="url(#${g})"/><circle cx="270" cy="30" r="60" fill="#fff" opacity=".14"/><path d="M0 150q80-30 160 0t160 0v30H0z" fill="#0002"/>${people}</svg>`};
+const hasPic=l=>!!(l.yt&&/^[\w-]{11}$/.test(l.yt))||(typeof l.cover==='string'&&l.cover.startsWith('data:image/jpeg;base64,'));
+const scene=l=>l.yt&&/^[\w-]{11}$/.test(l.yt)?`<img class="yt" src="https://i.ytimg.com/vi/${l.yt}/hqdefault.jpg" alt="" loading="lazy">`:hasPic(l)?`<img class="yt" src="${l.cover}" alt="">`:'';
 const ico={
 play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>',
 pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>',
@@ -621,11 +621,12 @@ const voiceFor=(l,sp)=>{const sps=[...new Set(l.lines.map(x=>x.sp).filter(Boolea
 async function say(lines,lg='en'){ // lines: [{text,voice,id}]
  const LG=LANGS[lg]||LANGS.en;
  if(tts){try{await tts.speak(lines.map(x=>({...x,language:LG.tts,rate:S.rate})))}catch(e){if(e?.code==='rate_limited')toast('語音請求太頻繁，稍等一下')}return}
+ if(NP.TextToSpeech){const tok=S.tok;for(const x of lines){onLine(x.id);try{await NP.TextToSpeech.speak({text:x.text,lang:LG.bcp,rate:S.rate,pitch:1,volume:1,category:'playback'})}catch{toast('這支手機沒有'+LANGS[lg].n+'語音，請到系統設定下載');break}if(S.playing<0||tok!==S.tok)break}return}
  if('speechSynthesis' in window){speechSynthesis.cancel();const tok=S.tok;for(const x of lines){await new Promise(r=>{const u=new SpeechSynthesisUtterance(x.text);u.lang=LG.bcp;u.rate=S.rate;u.onstart=()=>onLine(x.id);
   u.onboundary=e=>{if(e.name&&e.name!=='word')return;let o=0,k=0;for(const g of segs(x.text,lg)){if(o>=e.charIndex)break;o+=g.t.length;if(g.t.trim()&&o<=e.charIndex)k++}hiWord(k)};u.onend=u.onerror=r;speechSynthesis.speak(u)});if(S.playing<0||tok!==S.tok)break}return}
  toast('此裝置無法播放語音');
 }
-const stopSpeak=()=>{S.playing=-1;S.tok++;S.stopAt=null;try{YTP?.pauseVideo()}catch{}try{tts?.stop()}catch{}try{speechSynthesis?.cancel()}catch{}};
+const stopSpeak=()=>{S.playing=-1;S.tok++;S.stopAt=null;try{YTP?.pauseVideo()}catch{}try{tts?.stop()}catch{}try{speechSynthesis?.cancel()}catch{}try{NP.TextToSpeech?.stop()}catch{}};
 // time estimate per line (ms at 1x), used for the clock, progress bar and word highlight
 const est=(t,lg='en')=>t.length*(LANGS[lg]||LANGS.en).ms+500;
 const lineStart=(l,i)=>l.lines.slice(0,i).reduce((a,x)=>a+est(x.en,lgOf(l)),0);
@@ -675,7 +676,7 @@ function vcard(l,sm){const c=catOf(l);return `<button class="vc ${sm?'sm':''}" d
 const DIFF=[['easy','入門','A1–A2',['A1','A2']],['mid','中級','B1',['B1']],['up','中高','B2',['B2']],['adv','進階','C1–C2',['C1','C2']]];
 const GOAL=10;
 const streakN=()=>{const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();return streak.last===today||streak.last===ys?streak.n:0};
-function row(l){const c=catOf(l);return `<button class="item" data-open="${esc(l.id)}"><div class="thumb">${scene(l)}<span class="kind">${KIND[l.type]}</span></div>
+function row(l){const c=catOf(l),k=kindOf(l);return `<button class="item ${hasPic(l)?'':'np'}" data-open="${esc(l.id)}">${hasPic(l)?`<div class="thumb">${scene(l)}<span class="kind">${KIND[k]}</span></div>`:`<div class="ki" style="background:color-mix(in srgb,${c?c[2]:'#ff5a36'} 14%,var(--bg))">${c?catIcon(c[0],c[2]):ico.imp}<span>${KIND[k]}</span></div>`}
 <div><h3 lang="${lgOf(l)}">${esc(l.title)}</h3><div class="meta">${l.level&&LVC[l.level]?`<span class="tag2" style="background:${LVC[l.level]}">${esc(l.level)}</span>`:''}<span>${c?c[1]:'我的教材'}</span><span>${dur(l)}</span></div><div class="bar"><i style="width:${pct(l)}%"></i></div></div></button>`}
 function home(){const LG=LANGS[S.lang],g=Math.min(1,daily.n/GOAL),due=dueList().length,C=2*Math.PI*27;
  return `<section class="band"><div class="bt"><span class="brand">${bird()}Parro</span>
@@ -685,13 +686,13 @@ function home(){const LG=LANGS[S.lang],g=Math.min(1,daily.n/GOAL),due=dueList().
 <input type="search" id="q" placeholder="搜尋${LG.n}課程" value="${esc(S.q)}" autocomplete="off" aria-label="搜尋課程"></section>
 <div id="hb">${homeBody()}</div>`}
 function homeBody(){const pool=all().filter(l=>lgOf(l)===S.lang),q=S.q.trim().toLowerCase(),dd=DIFF.find(d=>d[0]===S.diff);
- const list=pool.filter(l=>(S.fmt==='all'||l.type===S.fmt)&&(!dd||dd[3].includes(l.level))&&(!S.cat||l.cat===S.cat)&&(!q||(l.title+' '+l.lines.map(x=>x.en+x.zh).join(' ')).toLowerCase().includes(q)));
+ const list=pool.filter(l=>(S.fmt==='all'||kindOf(l)===S.fmt)&&(!dd||dd[3].includes(l.level))&&(!S.cat||l.cat===S.cat)&&(!q||(l.title+' '+l.lines.map(x=>x.en+x.zh).join(' ')).toLowerCase().includes(q)));
  const cont=recent.map(id=>pool.find(l=>l.id===id)).filter(l=>l&&pct(l)<100).slice(0,3),filt=S.fmt!=='all'||dd||S.cat||q;
  const picks=PICKS.filter(v=>v.lang===S.lang&&(!dd||dd[3].includes(v.level))&&(!q||(v.t+v.zh+v.by).toLowerCase().includes(q)));
  return (cont.length&&!filt?`<div class="h2r">接著學</div><div class="list">${cont.map(row).join('')}</div>`:'')+
- (picks.length&&S.fmt!=='book'&&S.fmt!=='news'&&!S.cat?`<div class="h2r">YouTube 精選影片</div><div class="rail">${picks.map(v=>`<button class="ytc" data-watch="${v.id}"><div class="vt"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy"><span class="lvb" style="background:${LVC[v.level]}">${v.level}</span></div><h3>${esc(v.zh)}</h3><p lang="en">${esc(v.t)} · ${esc(v.by)}</p></button>`).join('')}</div><p class="note pad" style="margin:4px 0 0">影片版權屬原作者，透過 YouTube 播放器播放。</p>`:'')+
+ (picks.length&&(S.fmt==='all'||S.fmt==='video')&&!S.cat?`<div class="h2r">YouTube 精選影片</div><div class="rail">${picks.map(v=>`<button class="ytc" data-watch="${v.id}"><div class="vt"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy"><span class="lvb" style="background:${LVC[v.level]}">${v.level}</span></div><h3>${esc(v.zh)}</h3><p lang="en">${esc(v.t)} · ${esc(v.by)}</p></button>`).join('')}</div><p class="note pad" style="margin:4px 0 0">影片版權屬原作者，透過 YouTube 播放器播放。</p>`:'')+
  `<div class="h2r">挑一課${filt?'<button class="x" data-a="clearF">清除條件</button>':''}</div>
-<div class="seg2" role="group" aria-label="形式">${[['all','全部'],['video','影片'],['book','閱讀'],['news','新聞']].map(([k,t])=>`<button data-fmt="${k}" aria-pressed="${S.fmt===k}">${t}</button>`).join('')}</div>
+<div class="seg2" role="group" aria-label="形式">${[['all','全部'],['video','影片'],['dialog','對話'],['book','閱讀'],['news','新聞']].map(([k,t])=>`<button data-fmt="${k}" aria-pressed="${S.fmt===k}">${t}</button>`).join('')}</div>
 <div class="diff" role="group" aria-label="難度">${DIFF.map(([k,t,sub],i)=>`<button data-diff="${k}" aria-pressed="${S.diff===k}"><i style="height:${8+i*7}px"></i>${t}<small>${sub}</small></button>`).join('')}</div>
 <div class="h2r">主題</div><div class="tiles">${CATS.map(([k,t,c])=>`<button data-cat="${k}" aria-pressed="${S.cat===k}" style="background:color-mix(in srgb,${c} 14%,var(--bg));color:${c}">${catIcon(k,c)}<span style="color:var(--ink)">${t}</span></button>`).join('')}</div>
 <div class="h2r">${filt?'符合條件':'全部課程'} · ${list.length}</div><div class="list">${list.length?list.map(row).join(''):'<p class="empty">沒有符合的課程，換個條件，或匯入自己的教材。</p>'}</div>
@@ -706,7 +707,7 @@ function saved(){const LG=LANGS[S.lang],fl=all().filter(l=>favs.includes(l.id)&&
 function lesson(){const l=L();if(!l)return home();const x=l.lines[S.idx]||l.lines[0],lg=lgOf(l),pinned=favs.includes(l.id);
  let top=`<div class="pbar"><button class="icon" data-a="back" aria-label="返回">${ico.back}</button><h2 class="ptitle" lang="${lg}">${esc(l.title)}</h2>
 <button class="icon" data-a="fav" aria-pressed="${pinned}" aria-label="釘選到書架">${pinned?ico.pinf:ico.pin}</button><button class="icon" data-a="opts" aria-label="播放設定">${ico.gear}</button></div>`;
- let screen=`<div class="vid" id="vid">${scene(l,1)}<button class="cp" data-a="toggle" aria-label="${S.playing>=0?'暫停':'播放'}">${S.playing>=0?ico.pause:ico.play}</button><div class="sub" id="sub"></div></div>
+ let screen=`${hasPic(l)?`<div class="vid" id="vid">${scene(l)}`:'<div id="vid" hidden>'}<button class="cp" data-a="toggle" aria-label="${S.playing>=0?'暫停':'播放'}">${S.playing>=0?ico.pause:ico.play}</button><div class="sub" id="sub"></div></div>
 <div class="tl"><span id="tm"></span><div class="pg" id="pg" data-a="seek" aria-label="進度"><span><i id="pgi"></i><b id="pgb"></b></span></div>${l.yt?`<a href="https://www.youtube.com/watch?v=${esc(l.yt)}" target="_blank" rel="noopener">YouTube 原片</a>`:''}</div>`;
  if(l.yt){$('stbar').innerHTML=top;$('sttl').innerHTML=screen.slice(screen.indexOf('<div class="tl">'));top='';screen=''}
  const seg=`<div class="seg" role="group" aria-label="模式">${[['subs',l.type==='video'?'看課文':'讀課文'],['dict','聽寫'],['shadow','跟讀']].map(([k,t])=>`<button data-m="${k}" aria-pressed="${S.mode===k}">${t}</button>`).join('')}</div>`;
@@ -768,10 +769,10 @@ function watch(){const v=PICKS.find(x=>x.id===S.watch);if(!v)return home();
 <div class="inst"><b>想要字幕跟著走、點字查詞、聽寫和跟讀？</b><ol><li>在 YouTube 打開這支影片，展開說明欄，按「顯示轉錄稿」。</li><li>全選轉錄稿內容並複製。</li><li>回來按上面的按鈕，貼到「字幕或內容」。</li></ol></div>
 <a class="btn big" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">在 YouTube 開啟</a></div>`}
 function me(){const done=all().filter(l=>pct(l)===100).length;
- return `<section class="band"><h1 style="font-size:30px">${S.plus?'Parro Pro 會員':'免費版'}</h1><p style="margin:6px 0 0">${S.plus?'所有功能都不限次數。':`每天 ${FREE_DRILLS} 次聽寫或跟讀，最多匯入 2 份教材。`}</p></section>
+ return `<section class="band"><h1 style="font-size:30px">${NATIVE?'我的學習':S.plus?'Parro Pro 會員':'免費版'}</h1><p style="margin:6px 0 0">${NATIVE?'所有功能都可以免費使用。':S.plus?'所有功能都不限次數。':`每天 ${FREE_DRILLS} 次聽寫或跟讀，最多匯入 2 份教材。`}</p></section>
 <div class="stats" style="margin-top:16px"><div class="stat"><b>${streakN()}</b><span>連續天數</span></div><div class="stat"><b>${done}</b><span>完成課程</span></div><div class="stat"><b>${vocab.length}</b><span>收藏單字</span></div></div>
-<div class="pad" style="margin-top:20px;display:grid;gap:10px">${S.plus?'<button class="btn big" data-a="cancel">取消 Pro（示範）</button>':'<button class="btn main big" data-a="paywall">看看 Parro Pro</button>'}
-${installBtn()}<button class="btn big" data-a="reset">清除學習紀錄</button><p class="note">學習紀錄只存在這個瀏覽器裡。付款流程為示範，不會收費。</p></div>`}
+<div class="pad" style="margin-top:20px;display:grid;gap:10px">${NATIVE?'':S.plus?'<button class="btn big" data-a="cancel">取消 Pro（示範）</button>':'<button class="btn main big" data-a="paywall">看看 Parro Pro</button>'}
+${installBtn()}<button class="btn big" data-a="reset">清除學習紀錄</button><p class="note">${NATIVE?'學習紀錄只存在這支手機裡。':'學習紀錄只存在這個瀏覽器裡。付款流程為示範，不會收費。'}</p><p class="note"><a href="https://eatmylpandbiggg.github.io/parro-youtube/privacy.html" target="_blank" rel="noopener">隱私權政策</a></p></div>`}
 
 function paint(){const m=$('main');
  m.innerHTML=S.view==='watch'?watch():S.view==='lesson'?lesson():S.view==='add'?add():S.view==='vocab'?vocabV():S.view==='saved'?saved():S.view==='me'?me():home();
@@ -780,7 +781,7 @@ function paint(){const m=$('main');
  if(S.view==='lesson')paintSubs();renderSheet()}
 
 /* ---------- sheets ---------- */
-function openPaywall(reason){S.sheet={k:'pay',reason};renderSheet()}
+function openPaywall(reason){if(NATIVE)return;S.sheet={k:'pay',reason};renderSheet()}
 function renderSheet(){document.querySelector('.scrim')?.remove();if(!S.sheet)return;const d=document.createElement('div');d.className='scrim';
  if(S.sheet.k==='pay'){const P=[['year','年繳','NT$1,290','平均每月約 NT$108','最划算'],['q','季繳','NT$690','平均每月 NT$230',''],['m','月繳','NT$339','隨時可停','']];
   d.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Parro Pro"><div class="pw">${bird()}<div><h3>Parro Pro</h3><p style="margin:4px 0 0">${esc(S.sheet.reason||'想練多少就練多少')}</p></div><button class="icon close" data-a="closeSheet" aria-label="關閉">${ico.x}</button></div>
@@ -921,11 +922,12 @@ let deferredInstall=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(S.view==='me')paint()});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-function installBtn(){if(standalone())return '<p class="note">你正在使用已安裝的 Parro App。</p>';if(deferredInstall)return '<button class="btn main big" data-a="install">安裝 Parro App</button>';
+function installBtn(){if(NATIVE)return '';if(standalone())return '<p class="note">你正在使用已安裝的 Parro App。</p>';if(deferredInstall)return '<button class="btn main big" data-a="install">安裝 Parro App</button>';
  return `<div class="inst"><b>把 Parro 加到主畫面</b>${isIOS()?'用 Safari 打開，按下方「分享」，再選「加入主畫面」。':'用 Chrome 打開，按右上角選單，再選「安裝應用程式」或「加到主畫面」。'}</div>`}
 async function installApp(){if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch{}deferredInstall=null;paint()}
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(!NATIVE&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
+if(NATIVE)document.documentElement.classList.add('native');
 /* ---------- boot ---------- */
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({view:S.view,lesson:S.lesson,mode:S.mode,idx:S.idx,fmt:S.fmt,diff:S.diff,cat:S.cat}));
@@ -936,12 +938,19 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 use('tts').then(t=>{if(!t)return;tts=t;t.onLine?.(({id})=>onLine(id));t.onPosition?.(({ms})=>onPos(ms));t.onState?.(({state})=>{if(state==='idle'&&S.playing>=0){}})});
 use('sample').then(s=>{if(!s)return;sample=s;if(S.view==='add')paint()});
+function nativeDict(){const R=NP.SpeechRecognition;if(!R)return null;const cb={};let last='',live=false;
+ R.addListener?.('partialResults',d=>{last=(d.matches&&d.matches[0])||'';cb.p?.({text:last})});
+ R.addListener?.('listeningState',d=>{if(d.status==='stopped'&&live){live=false;if(last)cb.f?.({text:last});last='';cb.p?.({text:''});cb.s?.({state:'idle'})}});
+ return{async start(){const a=await R.available().catch(()=>({available:false}));if(!a.available){toast('這支手機不支援語音辨識，請用輸入的');return}
+  const p=await R.requestPermissions().catch(()=>null);if(p&&p.speechRecognition!=='granted'){toast('麥克風或語音辨識未授權，可改用輸入');return}
+  last='';live=true;cb.s?.({state:'listening'});R.start({language:(LANGS[lgOf(L())]||LANGS.en).bcp,partialResults:true,popup:false}).catch(()=>{if(live){live=false;cb.s?.({state:'idle'})}})},
+  async stop(){await R.stop().catch(()=>{});if(live){live=false;if(last)cb.f?.({text:last});last='';cb.p?.({text:''});cb.s?.({state:'idle'})}},onPartial(f){cb.p=f},onFinal(f){cb.f=f},onState(f){cb.s=f}}}
 function webDict(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;let r=null;const cb={};
  return{start(){r=new R();r.lang=(LANGS[lgOf(L())]||LANGS.en).bcp;r.interimResults=true;r.continuous=true;
   r.onresult=e=>{let f='',p='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)f+=x[0].transcript;else p+=x[0].transcript}if(f)cb.f?.({text:f});cb.p?.({text:p})};
   r.onstart=()=>cb.s?.({state:'listening'});r.onend=()=>cb.s?.({state:'idle'});r.onerror=e=>{if(e.error==='not-allowed')toast('麥克風未授權，可改用輸入')};r.start();return Promise.resolve()},
   stop(){try{r?.stop()}catch{}return Promise.resolve()},onPartial(f){cb.p=f},onFinal(f){cb.f=f},onState(f){cb.s=f}}}
-use('dictation').then(d=>{d=d||webDict();if(!d)return;dict=d;
+use('dictation').then(d=>{d=d||nativeDict()||webDict();if(!d)return;dict=d;
  d.onPartial?.(({text})=>{const h=$('heard');if(h)h.textContent=((S.heard||'')+' '+text).trim()});
  d.onFinal?.(({text})=>{S.heard=((S.heard||'')+' '+text).trim();const h=$('heard');if(h)h.textContent=S.heard});
  d.onState?.(({state})=>{const b=$('micBtn');if(!b)return;const on=state==='listening';b.classList.toggle('live',on);b.querySelector('span').textContent=on?'停止並評分':'開始跟讀';
