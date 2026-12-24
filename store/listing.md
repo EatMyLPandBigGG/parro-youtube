@@ -79,7 +79,7 @@ Parro is a language learning app. No login is required. Built-in lessons work of
 | `icon-1024.png` | App Store 圖示（Xcode 專案裡已經放好） |
 | `google-play-icon-512.png` | Google Play 應用程式圖示 |
 | `google-play-feature-graphic-1024x500.png` | Google Play 主題宣傳圖 |
-| `screenshots/iphone-6.9-*.png`（1290×2796） | App Store 的 iPhone 6.9 吋截圖，依檔名 1～5 的順序上傳 |
+| `screenshots/iphone-6.9-*.png`（1320×2868） | App Store 的 iPhone 6.9 吋截圖，依檔名 1～5 的順序上傳 |
 | `screenshots/android-phone-*.png`（1080×1920） | Google Play 手機截圖 |
 
 截圖裡的影片縮圖來自 YouTube（TED、Kurzgesagt），版權屬原作者。商店截圖算是廣告，審查時可能被要求證明你有權使用畫面中的內容；如果被退件，可以改用你自己拍的影片或取得作者同意的影片重拍。
